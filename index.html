@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Copper POS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0d0c;--panel:#171512;--card:#1e1b17;--inp:#12100e;--line:#2b2620;--cu:#d0773a;--cu2:#eb9a5c;--tx:#f1ebe4;--mu:#9a9086;--ok:#4fb27a;--bad:#e5645a;--sh:#0007}
+[data-theme=light]{--bg:#f4f1ed;--panel:#fff;--card:#fbf9f6;--inp:#f6f2ee;--line:#e3dcd3;--cu:#c4651f;--cu2:#b0550f;--tx:#241d17;--mu:#7a6e62;--sh:#3a2a1a1f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif;height:100vh;overflow:hidden}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;gap:12px;align-items:center;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;font-weight:600}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--cu2),var(--cu));display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.sp{flex:1}
+.ib{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:9px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center}
+.ib:hover,.btn:hover{border-color:var(--cu)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;cursor:pointer;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-weight:500}
+.btn.pri{background:var(--cu);border-color:var(--cu);color:#fff}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:wait}
+main{overflow:auto;padding:16px 18px}
+#side{position:fixed;top:0;left:0;bottom:0;width:250px;background:var(--panel);border-right:1px solid var(--line);z-index:20;transform:translateX(-100%);transition:transform .22s;padding:16px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 30px var(--sh)}
+#side.o{transform:none}
+#ov{position:fixed;inset:0;background:#0006;z-index:15;display:none}#ov.o{display:block}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;font-weight:600}
+#side button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;color:var(--mu);padding:10px 12px;border-radius:9px;cursor:pointer;font:inherit;font-weight:500}
+#side button:hover{background:var(--card);color:var(--tx)}
+#side button.on{background:var(--cu);color:#fff}
+.pos{display:grid;grid-template-columns:1fr 390px;gap:16px;height:100%}
+.left{display:flex;flex-direction:column;min-height:0}
+@media(max-width:900px){.pos{grid-template-columns:1fr;height:auto}body{overflow:auto}}
+input,select,textarea{background:var(--inp);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cu)}
+textarea{font:11px/1.4 ui-monospace,Consolas,monospace;height:120px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{flex:1;min-width:84px;text-align:center;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;color:var(--mu)}
+.tab.on{background:var(--cu);border-color:var(--cu);color:#fff}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.bar input{flex:1;min-width:150px}
+.chip{padding:5px 13px;border-radius:99px;border:1px solid var(--line);cursor:pointer;background:var(--panel);white-space:nowrap;font-size:13px;color:var(--mu)}
+.chip.on{background:var(--cu);color:#fff;border-color:var(--cu)}
+.scroll{overflow:auto;flex:1;padding:6px 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;perspective:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transform-style:preserve-3d;transition:transform .12s ease-out,box-shadow .2s;box-shadow:0 3px 10px var(--sh)}
+.card:hover{box-shadow:0 14px 28px var(--sh),0 0 0 1px var(--cu)}
+.card .ic{font-size:32px;transform:translateZ(36px);display:block}
+.card h4{transform:translateZ(20px);margin-top:6px;font-size:14px;font-weight:600}
+.card .pr{color:var(--cu2);font-weight:600;transform:translateZ(20px)}
+.card small{color:var(--mu)}
+.card.fly{animation:pop .3s}@keyframes pop{50%{transform:scale(.94) rotateX(12deg)}}
+.cart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;min-height:0}
+.items{flex:1;overflow:auto;margin:8px 0;min-height:120px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.row .n{flex:1}.q{display:flex;gap:6px;align-items:center}
+.q button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--inp);color:var(--tx);cursor:pointer}
+.tot div{display:flex;justify-content:space-between;padding:2px 0;color:var(--mu)}
+.tot .g{color:var(--tx);font-size:22px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mu);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px}
+.form label{display:block;color:var(--mu);font-size:12px;margin-bottom:4px;font-weight:500}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.hint{color:var(--mu);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat small{color:var(--mu)}.stat div{font-size:21px;font-weight:700;color:var(--cu2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.lg{padding:7px 10px;border-radius:8px;margin-bottom:5px;font-size:13px;background:var(--inp);border-left:3px solid var(--ok)}
+.lg.er{border-left-color:var(--bad)}.lg.in{border-left-color:var(--cu)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--cu);color:#fff;padding:10px 18px;border-radius:10px;font-weight:500;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.s{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pimg{width:100%;height:92px;object-fit:cover;border-radius:10px;display:block;transform:translateZ(30px)}
+.opt{cursor:pointer;margin:0;transition:border-color .15s}.opt:hover{border-color:var(--cu)}
+#login{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,var(--bg),var(--card));display:grid;place-items:center;padding:20px;overflow:auto}
+.lbox{width:100%;max-width:380px;text-align:center}
+.logo.big{width:56px;height:56px;border-radius:16px;font-size:26px;margin:0 auto}
+.co{font-size:25px;font-weight:800;margin-top:14px;letter-spacing:-.01em}
+.ct{font-size:12px;color:var(--mu);margin-top:5px;line-height:1.7}
+#lf{margin-top:24px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 50px var(--sh)}
+#lf h2{font-size:15px;font-weight:600}
+#lf label{display:block;color:var(--mu);font-size:12px;font-weight:500;margin:12px 0 4px}
+#le{color:var(--bad);font-size:12px;min-height:16px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="login"><div class="lbox">
+ <div class="logo big">S</div>
+ <div class="co">SoftTech Hub Pvt Ltd.</div>
+ <div class="ct">softtechubpvtltd@gmail.com<br>+92 319 8716176</div>
+ <form id="lf" autocomplete="off"><h2>Sign in to Copper POS</h2>
+  <label for="lu">Username</label><input id="lu" autocomplete="username" required>
+  <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+  <div id="le"></div><button class="btn pri" type="submit" style="width:100%;margin-top:12px;padding:11px">Sign In</button></form>
+</div></div>
+<div class="app">
+<header>
+ <button class="ib" id="mb" title="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ <h1 id="ttl">Sale</h1><span class="sp"></span>
+ <div class="pill" id="ps" title="Printer settings"><i class="dot"></i><span>Printer</span></div>
+ <button class="ib" id="th" title="Toggle dark / light mode"></button>
+ <button class="ib" id="lo" title="Sign out"></button>
+</header>
+<main id="main"></main>
+</div>
+<div id="ov"></div>
+<aside id="side"></aside>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/10.8.6/jsrsasign-all-min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js"></script>
+<script>if(typeof qz==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.js"><\/script>')</script>
+<script>
+/* ================= Data (localStorage, auto-merged with older saves) ================= */
+const K='copperpos_v1',OT=['Dine In','Take Away','Pickup','Delivery'],PM=['Cash','Card','Online'];
+const DEF={cats:[{name:'Drinks',ic:'🥤'},{name:'Food',ic:'🍔'}],
+ products:[{id:1,name:'Tea',price:80,cat:'Drinks',ic:'☕',stock:100},{id:2,name:'Soft Drink',price:120,cat:'Drinks',ic:'🥤',stock:80},
+ {id:3,name:'Zinger Burger',price:450,cat:'Food',ic:'🍔',stock:40},{id:4,name:'Fries',price:180,cat:'Food',ic:'🍟',stock:60},{id:5,name:'Pizza Slice',price:300,cat:'Food',ic:'🍕',stock:30}],
+ sales:[],cart:[],seq:1,suppliers:[],purchases:[],moves:[],pseq:1,ot:'Dine In',pm:'Cash',extra:'',disc:0,
+ set:{shop:'My Shop',addr:'',phone:'',tax:0,dcharge:0,width:32,printer:'',auto:true,block:true,taxName:'Tax',taxNo:'',foot:'Thank you for visiting!',cert:'',key:'',cur:'Rs.',theme:'dark'}};
+function load(){try{const s=JSON.parse(localStorage.getItem(K)||'{}'),d={...structuredClone(DEF),...s,set:{...DEF.set,...(s.set||{})}};
+ if(!s.cats)d.cats=[...new Set(d.products.map(p=>p.cat))].map(n=>({name:n,ic:(d.products.find(p=>p.cat===n)||{}).ic||'📦'}));
+ if(d.set.foot==='Shukriya! Phir tashreef layein')d.set.foot=DEF.set.foot;
+ return d}catch(e){return structuredClone(DEF)}}
+let D=load();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast('Storage is full')}};
+const $=s=>document.querySelector(s),money=n=>D.set.cur+' '+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),2400)};
+let tab='pos',cat='All',q='',range='today';
+const IC={pos:'<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+ prod:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ cats:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+ inv:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>',
+ buy:'<path d="M6 2L4 6v14h16V6l-2-4z"/><path d="M4 6h16M9 10a3 3 0 006 0"/>',
+ sup:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11a3 3 0 100-6M22 20c0-2.6-1.7-4.6-4-5.4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
+const svg=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const TT={pos:'Sale',inv:'Inventory',buy:'Purchasing',rep:'Sales Report',set:'Settings'};
+
+/* ================= Shell: sidebar, theme ================= */
+$('#side').innerHTML=`<div class="brand"><span class="logo">C</span>Copper POS</div>`+Object.keys(TT).map(k=>`<button data-t="${k}">${svg(k)}${TT[k]}</button>`).join('');
+function theme(){document.documentElement.dataset.theme=D.set.theme;$('#th').innerHTML=svg(D.set.theme==='dark'?'sun':'moon')}
+$('#th').onclick=()=>{D.set.theme=D.set.theme==='dark'?'light':'dark';save();theme()};
+const side=o=>{$('#side').classList.toggle('o',o);$('#ov').classList.toggle('o',o)};
+$('#mb').onclick=()=>side(!$('#side').classList.contains('o'));$('#ov').onclick=()=>side(false);
+$('#ps').onclick=()=>{tab='set';sub='print';render()};
+document.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='set')sub='';side(false);render()});
+function render(){({pos:vPos,inv:vInv,buy:()=>psub==='sup'?vSup():vBuy(),rep:vRep,set:vSet})[tab]();$('#ttl').textContent=TT[tab];
+ document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+
+/* ================= Sale ================= */
+function totals(){const sub=D.cart.reduce((a,i)=>a+i.price*i.qty,0),disc=Math.min(+D.disc||0,sub),tax=(sub-disc)*D.set.tax/100,
+ fee=D.ot==='Delivery'&&D.cart.length?+D.set.dcharge||0:0;return{sub,disc,tax,fee,total:sub-disc+tax+fee}}
+const exPh=()=>D.ot==='Dine In'?'Table number':D.ot==='Delivery'?'Customer name, phone, address':'Customer name (optional)';
+function vPos(){
+ const cats=['All',...D.cats.map(c=>c.name)],list=D.products.filter(p=>(cat==='All'||p.cat===cat)&&p.name.toLowerCase().includes(q.toLowerCase()));
+ $('#main').innerHTML=`<div class="pos"><div class="left">
+ <div class="bar"><input id="sq" placeholder="Search products..." value="${q}"></div>
+ <div class="bar">${cats.map(c=>`<span class="chip ${c===cat?'on':''}" data-c="${c}">${c}</span>`).join('')}</div>
+ <div class="scroll"><div class="grid">${list.map(p=>`<div class="card" data-id="${p.id}">${pv(p)}<h4>${p.name}</h4><div class="pr">${money(p.price)}</div><small>${p.cat} · ${p.stock<=0?'<b style="color:var(--bad)">Out of stock</b>':'Stock '+p.stock}</small></div>`).join('')||'<p class="hint">No products in this category. Add some under Products.</p>'}</div></div></div>
+ <div class="cart"><h3 style="font-size:15px;margin-bottom:10px">Current Order</h3>
+ <div class="tabs" style="margin-bottom:0">${OT.map(o=>`<div class="tab ${o===D.ot?'on':''}" data-o="${o}" style="min-width:70px;padding:8px 4px;font-size:13px">${o}</div>`).join('')}</div>
+ <input id="ex" placeholder="${exPh()}" value="${D.extra||''}" style="margin-top:10px"><div class="items" id="items"></div>
+ <div class="tot" id="tot"></div>
+ <div class="bar" style="margin:10px 0 8px"><input id="disc" type="number" min="0" placeholder="Discount amount" value="${D.disc||''}"></div>
+ <div class="tabs" style="margin-bottom:8px">${PM.map(p=>`<div class="tab ${p===D.pm?'on':''}" data-p="${p}">${p}</div>`).join('')}</div>
+ <div class="bar" style="margin:0"><button class="btn bad" id="clr">Clear</button><button class="btn pri" id="pay1" style="flex:1">Charge &amp; Print</button></div></div></div>`;
+ document.querySelectorAll('[data-o]').forEach(t=>t.onclick=()=>{D.ot=t.dataset.o;save();vPos()});
+ document.querySelectorAll('[data-p]').forEach(t=>t.onclick=()=>{D.pm=t.dataset.p;save();vPos()});
+ $('#sq').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;vPos();const n=$('#sq');n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cat=c.dataset.c;vPos()});
+ document.querySelectorAll('.card').forEach(c=>{
+  c.onclick=()=>{add(+c.dataset.id);c.classList.remove('fly');void c.offsetWidth;c.classList.add('fly')};
+  c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*16}deg) rotateX(${-y*16}deg)`};
+  c.onmouseleave=()=>c.style.transform=''});
+ $('#ex').oninput=e=>{D.extra=e.target.value;save()};
+ $('#disc').oninput=e=>{D.disc=+e.target.value;save();cartUI()};
+ $('#clr').onclick=()=>{D.cart=[];D.disc=0;D.extra='';save();vPos()};
+ $('#pay1').onclick=checkout;cartUI()}
+function cartUI(){
+ $('#items').innerHTML=D.cart.map(i=>`<div class="row"><div class="n">${i.name}<br><small class="hint">${money(i.price)}</small></div><div class="q"><button data-m="${i.id}">−</button><b>${i.qty}</b><button data-a="${i.id}">+</button></div><b>${money(i.price*i.qty)}</b></div>`).join('')||'<p class="hint">Tap a product to add it to the order.</p>';
+ const t=totals();$('#tot').innerHTML=`<div><span>Subtotal</span><span>${money(t.sub)}</span></div><div><span>Discount</span><span>- ${money(t.disc)}</span></div><div><span>${D.set.taxName||'Tax'} (${D.set.tax}%)</span><span>${money(t.tax)}</span></div>${D.ot==='Delivery'?`<div><span>Delivery charge</span><span>${money(t.fee)}</span></div>`:''}<div class="g"><span>Total</span><span>${money(t.total)}</span></div>`;
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>chg(+b.dataset.m,-1));
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>chg(+b.dataset.a,1))}
+function add(id){const p=D.products.find(x=>x.id===id),i=D.cart.find(x=>x.id===id);
+ if(D.set.block&&(i?i.qty:0)+1>p.stock)return toast(p.stock>0?'Only '+p.stock+' left in stock':'Out of stock');
+ if(i)i.qty++;else D.cart.push({id,name:p.name,price:p.price,cost:p.cost||0,qty:1,cat:p.cat});save();cartUI()}
+function chg(id,d){const i=D.cart.find(x=>x.id===id);
+ if(d>0&&D.set.block){const p=D.products.find(x=>x.id===id);if(p&&i.qty+1>p.stock)return toast('Only '+p.stock+' left in stock')}
+ i.qty+=d;if(i.qty<=0)D.cart=D.cart.filter(x=>x!==i);save();cartUI()}
+async function checkout(){
+ if(!D.cart.length)return toast('The order is empty');
+ const t=totals(),sale={no:D.seq++,date:new Date().toISOString(),items:D.cart,pay:D.pm,ot:D.ot,extra:D.extra,...t};
+ D.cart.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(p){p.stock=Math.max(0,p.stock-i.qty);move(p.id,p.name,'Sale',-i.qty,'Order #'+sale.no)}});
+ D.sales.unshift(sale);D.cart=[];D.disc=0;D.extra='';save();vPos();toast('Order #'+sale.no+' completed');
+ if(D.set.auto)await printReceipt(sale)}
+
+/* ================= Edit Menu (items, pictures, categories) ================= */
+let msub='items',EID=null,MI='';
+const pv=p=>p.img?`<img class="pimg" src="${p.img}" alt="">`:`<span class="ic">${p.ic||'📦'}</span>`;
+const thumb=p=>p.img?`<img src="${p.img}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:8px;vertical-align:middle">`:`<span style="font-size:24px">${p.ic||'📦'}</span>`;
+function pickImage(file,cb){const r=new FileReader();
+ r.onerror=()=>toast('Could not read that file');
+ r.onload=()=>{const im=new Image();im.onerror=()=>toast('That file is not a valid image');
+  im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};
+  im.src=r.result};r.readAsDataURL(file)}
+function vMenu(back){
+ $('#main').innerHTML=(back?'<button class="btn" id="bk" style="margin-bottom:14px">← Settings</button>':'')+
+ `<div class="tabs" style="max-width:360px"><div class="tab ${msub==='items'?'on':''}" data-ms="items">Menu Items</div><div class="tab ${msub==='cats'?'on':''}" data-ms="cats">Categories</div></div><div id="mb2"></div>`;
+ if(back)$('#bk').onclick=()=>{sub='';render()};
+ document.querySelectorAll('[data-ms]').forEach(t=>t.onclick=()=>{msub=t.dataset.ms;EID=null;MI='';vMenu(back)});
+ (msub==='items'?mItems:mCats)(back)}
+function mItems(back){
+ const re=()=>vMenu(back),p0=EID?D.products.find(x=>x.id===EID):null,f=D.pf&&D.cats.some(c=>c.name===D.pf)?D.pf:'All',box=$('#mb2');
+ if(!D.cats.length){box.innerHTML='<div class="panel">Create a category first in the Categories tab.</div>';return}
+ box.innerHTML=`<div class="panel"><h3>${p0?'Edit Item':'Add Item'}</h3><div class="form">
+ <div><label>Category</label><select id="pc">${D.cats.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+ <div><label>Name</label><input id="pn" value="${p0?p0.name.replace(/"/g,'&quot;'):''}"></div>
+ <div><label>Price</label><input id="pp" type="number" min="0" value="${p0?p0.price:''}"></div>
+ <div><label>Icon (emoji, shown when there is no picture)</label><input id="pi" value="${p0?(p0.ic||''):'📦'}"></div>
+ <div><label>${p0?'Stock (change it in Inventory)':'Opening stock'}</label><input id="ps2" type="number" min="0" value="${p0?p0.stock:0}" ${p0?'disabled':''}></div>
+ <div><label>Cost price</label><input id="pcst" type="number" min="0" value="${p0?(p0.cost||''):''}"></div>
+ <div><label>Reorder level (alert at)</label><input id="pmin" type="number" min="0" value="${p0?(p0.min||0):10}"></div></div>
+ <div class="bar" style="margin-bottom:14px"><div id="pvw" style="width:64px;height:64px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--inp)"></div>
+ <button class="btn" id="up">Upload Picture</button><button class="btn bad" id="rm">Remove Picture</button>
+ <span class="hint">Optional. Pick a file from this computer, or a photo from your phone's gallery or camera.</span><input type="file" id="fi2" accept="image/*" hidden></div>
+ <div class="bar" style="margin:0"><button class="btn pri" id="pa">${p0?'Save Changes':'Add Item'}</button>${p0?'<button class="btn" id="pcx">Cancel</button>':''}</div></div>
+ <div class="bar">${['All',...D.cats.map(c=>c.name)].map(c=>`<span class="chip ${c===f?'on':''}" data-f="${c}">${c}</span>`).join('')}</div>
+ <div class="panel"><table><tr><th>Item</th><th>Category</th><th>Price</th><th>Cost</th><th>Stock</th><th></th></tr>
+ ${D.products.filter(p=>f==='All'||p.cat===f).map(p=>`<tr><td>${thumb(p)} &nbsp;${p.name}</td><td>${p.cat}</td><td>${money(p.price)}</td><td>${money(p.cost||0)}</td><td>${p.stock}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-e="${p.id}">Edit</button> <button class="btn bad" data-d="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No items.</td></tr>'}</table></div>`;
+ $('#pc').value=p0?p0.cat:(f!=='All'?f:D.cats[0].name);
+ const pvw=()=>{$('#pvw').innerHTML=MI?`<img src="${MI}" alt="" style="width:100%;height:100%;object-fit:cover">`:'<span class="hint">No picture</span>'};pvw();
+ $('#up').onclick=()=>$('#fi2').click();
+ $('#fi2').onchange=e=>{const fl=e.target.files[0];if(fl)pickImage(fl,d=>{MI=d;pvw()})};
+ $('#rm').onclick=()=>{MI='';pvw()};
+ if(p0)$('#pcx').onclick=()=>{EID=null;MI='';re()};
+ $('#pa').onclick=()=>{const n=$('#pn').value.trim(),pr=+$('#pp').value;if(!n||!(pr>0))return toast('Enter a name and a price');
+  const d={name:n,price:pr,cat:$('#pc').value,ic:$('#pi').value||'📦',cost:+$('#pcst').value||0,min:+$('#pmin').value||0,img:MI};
+  if(p0){Object.assign(p0,d);toast('Item updated')}
+  else{const np={id:Date.now(),stock:+$('#ps2').value||0,...d};D.products.push(np);if(np.stock)move(np.id,np.name,'Opening stock',np.stock,'');toast('Item added')}
+  EID=null;MI='';save();re()};
+ document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{D.pf=c.dataset.f;re()});
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const p=D.products.find(x=>x.id===+b.dataset.e);EID=p.id;MI=p.img||'';re();$('#main').scrollTop=0});
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this item?'))return;D.products=D.products.filter(p=>p.id!==+b.dataset.d);save();re()})}
+function mCats(back){
+ const re=()=>vMenu(back);
+ $('#mb2').innerHTML=`<div class="panel"><h3>Create Category</h3><div class="form"><div><label>Category name</label><input id="cn" placeholder="e.g. Desserts"></div><div><label>Icon (emoji)</label><input id="ci" value="🍰"></div></div><button class="btn pri" id="ca">Create Category</button></div>
+ <div class="panel"><table><tr><th>Category</th><th>Items</th><th></th></tr>${D.cats.map(c=>`<tr><td>${c.ic} ${c.name}</td><td>${D.products.filter(p=>p.cat===c.name).length}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-cr="${c.name}">Rename</button> <button class="btn bad" data-x="${c.name}">Delete</button></td></tr>`).join('')||'<tr><td colspan=3 class="hint">No categories yet.</td></tr>'}</table></div>`;
+ $('#ca').onclick=()=>{const n=$('#cn').value.trim();if(!n)return toast('Enter a category name');
+  if(D.cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('That category already exists');
+  D.cats.push({name:n,ic:$('#ci').value||'📦'});save();re();toast('Category created')};
+ document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const o=b.dataset.cr,n=(prompt('Rename category',o)||'').trim();if(!n||n===o)return;
+  if(D.cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('That category already exists');
+  D.cats.find(c=>c.name===o).name=n;D.products.forEach(p=>{if(p.cat===o)p.cat=n});D.cart.forEach(i=>{if(i.cat===o)i.cat=n});
+  if(cat===o)cat=n;if(D.pf===o)D.pf=n;save();re()});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const n=b.dataset.x;
+  if(D.products.some(p=>p.cat===n))return toast('Remove or move its items first');
+  D.cats=D.cats.filter(c=>c.name!==n);if(cat===n)cat='All';save();re()})}
+
+/* ================= Inventory, Purchasing & Suppliers ================= */
+function move(id,name,type,qty,ref,note){D.moves.unshift({date:new Date().toISOString(),id,name,type,qty,ref:ref||'',note:note||''});if(D.moves.length>1000)D.moves.length=1000}
+const sstat=p=>p.stock<=0?['Out of stock','var(--bad)']:((p.min||0)>0&&p.stock<=p.min)?['Low stock','var(--cu)']:['In stock','var(--ok)'];
+const badge=(t,c)=>`<span style="color:${c};font-weight:600">${t}</span>`;
+const today=()=>new Date().toLocaleDateString('en-CA');
+let invF='All',invLow=false;
+function vInv(){
+ const P=D.products.filter(p=>(invF==='All'||p.cat===invF)&&(!invLow||sstat(p)[0]!=='In stock')),
+ val=D.products.reduce((a,p)=>a+p.stock*(p.cost||0),0),low=D.products.filter(p=>sstat(p)[0]==='Low stock').length,out=D.products.filter(p=>p.stock<=0).length;
+ $('#main').innerHTML=`<div class="stats"><div class="stat"><small>Products</small><div>${D.products.length}</div></div><div class="stat"><small>Stock value (at cost)</small><div>${money(val)}</div></div><div class="stat"><small>Low stock</small><div>${low}</div></div><div class="stat"><small>Out of stock</small><div>${out}</div></div></div>
+ <div class="bar">${['All',...D.cats.map(c=>c.name)].map(c=>`<span class="chip ${c===invF?'on':''}" data-if="${c}">${c}</span>`).join('')}<span class="chip ${invLow?'on':''}" id="il">Low / out only</span></div>
+ <div class="panel"><table><tr><th>Product</th><th>Category</th><th>Stock</th><th>Reorder at</th><th>Cost</th><th>Price</th><th>Stock value</th><th>Status</th><th></th></tr>
+ ${P.map(p=>{const s=sstat(p);return `<tr><td>${p.ic} ${p.name}</td><td>${p.cat}</td><td><b>${p.stock}</b></td><td>${p.min||'-'}</td><td>${money(p.cost||0)}</td><td>${money(p.price)}</td><td>${money(p.stock*(p.cost||0))}</td><td>${badge(s[0],s[1])}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-adj="${p.id}">Adjust</button> <button class="btn" data-ec="${p.id}">Cost / Level</button></td></tr>`}).join('')||'<tr><td colspan=9 class="hint">No products match.</td></tr>'}</table></div>
+ <div class="panel"><h3>Recent stock movements</h3><table><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Reference</th></tr>
+ ${D.moves.slice(0,40).map(m=>`<tr><td>${new Date(m.date).toLocaleString('en-GB')}</td><td>${m.name}</td><td>${m.type}</td><td style="color:${m.qty<0?'var(--bad)':'var(--ok)'}">${m.qty>0?'+':''}${m.qty}</td><td>${m.ref}${m.note?' · '+m.note:''}</td></tr>`).join('')||'<tr><td colspan=5 class="hint">No movements yet.</td></tr>'}</table></div>`;
+ document.querySelectorAll('[data-if]').forEach(c=>c.onclick=()=>{invF=c.dataset.if;vInv()});
+ $('#il').onclick=()=>{invLow=!invLow;vInv()};
+ document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const p=D.products.find(x=>x.id===+b.dataset.adj);
+  const n=parseFloat(prompt(`Adjust stock for "${p.name}" (current ${p.stock}).\nEnter a change, e.g. 10 to add or -3 to remove:`));
+  if(!n)return;const why=prompt('Reason (e.g. damaged, recount, expired):','Stock count')||'';
+  const nv=Math.max(0,p.stock+n);move(p.id,p.name,'Adjustment',nv-p.stock,'',why);p.stock=nv;save();vInv()});
+ document.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{const p=D.products.find(x=>x.id===+b.dataset.ec);
+  const c=prompt('Cost price',p.cost||0);if(c===null)return;const m=prompt('Reorder level (alert when stock reaches this)',p.min||0);if(m===null)return;
+  p.cost=+c||0;p.min=+m||0;save();vInv()})}
+
+const supTot=s=>{const L=D.purchases.filter(p=>p.sup===s.id),t=L.reduce((a,p)=>a+p.total,0),pd=L.reduce((a,p)=>a+p.paid,0);return{n:L.length,t,pd,due:t-pd}};
+function vSup0(){
+ $('#main').innerHTML=`<div class="panel"><h3>Add Supplier</h3><div class="form"><div><label>Supplier name</label><input id="sn"></div><div><label>Phone</label><input id="sp"></div><div><label>Address</label><input id="sa"></div></div><button class="btn pri" id="sadd">Save Supplier</button></div>
+ <div class="panel"><table><tr><th>Supplier</th><th>Phone</th><th>Orders</th><th>Total purchased</th><th>Paid</th><th>Balance due</th><th></th></tr>
+ ${D.suppliers.map(s=>{const t=supTot(s);return `<tr><td>${s.name}<br><small class="hint">${s.addr||''}</small></td><td>${s.phone||'-'}</td><td>${t.n}</td><td>${money(t.t)}</td><td>${money(t.pd)}</td><td style="color:${t.due>0?'var(--bad)':'inherit'};font-weight:600">${money(t.due)}</td><td style="text-align:right"><button class="btn bad" data-sd="${s.id}">Delete</button></td></tr>`}).join('')||'<tr><td colspan=7 class="hint">No suppliers yet.</td></tr>'}</table></div>`;
+ $('#sadd').onclick=()=>{const n=$('#sn').value.trim();if(!n)return toast('Enter the supplier name');
+  D.suppliers.push({id:Date.now(),name:n,phone:$('#sp').value.trim(),addr:$('#sa').value.trim()});save();vSup();toast('Supplier added')};
+ document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sd;
+  if(D.purchases.some(p=>p.sup===id))return toast('This supplier has purchase history and cannot be deleted');
+  D.suppliers=D.suppliers.filter(s=>s.id!==id);save();vSup()})}
+
+let PD={sup:'',note:'',date:'',pid:'',qty:'',cost:'',paid:'',lines:[]};
+function vBuy0(){
+ if(!PD.date)PD.date=today();
+ const tot=PD.lines.reduce((a,l)=>a+l.qty*l.cost,0);
+ $('#main').innerHTML=`<div class="panel"><h3>New Purchase</h3>
+ <div class="form"><div><label>Supplier</label><select id="bs"><option value="">Select supplier</option>${D.suppliers.map(s=>`<option value="${s.id}" ${PD.sup==s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+ <div><label>Date</label><input id="bd" type="date" value="${PD.date}"></div><div><label>Invoice no. / note</label><input id="bn" value="${PD.note}"></div></div>
+ ${D.suppliers.length?'':'<p class="hint" style="margin-bottom:10px">Add a supplier first under Suppliers.</p>'}
+ <div class="form" style="align-items:end"><div><label>Product</label><select id="bp"><option value="">Select product</option>${D.products.map(p=>`<option value="${p.id}" ${PD.pid==p.id?'selected':''}>${p.name} (${p.cat})</option>`).join('')}</select></div>
+ <div><label>Quantity</label><input id="bq" type="number" min="0" value="${PD.qty}"></div><div><label>Unit cost</label><input id="bc" type="number" min="0" value="${PD.cost}"></div><div><button class="btn" id="bl">Add Item</button></div></div>
+ <table><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Line total</th><th></th></tr>
+ ${PD.lines.map((l,i)=>`<tr><td>${l.name}</td><td>${l.qty}</td><td>${money(l.cost)}</td><td>${money(l.qty*l.cost)}</td><td style="text-align:right"><button class="btn bad" data-rl="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan=5 class="hint">No items added yet.</td></tr>'}</table>
+ <div class="form" style="margin-top:14px;align-items:end"><div><label>Total</label><input value="${money(tot)}" disabled></div><div><label>Paid now</label><input id="bpd" type="number" min="0" value="${PD.paid}"></div><div><button class="btn pri" id="bsv">Save &amp; Receive Stock</button></div></div></div>
+ <div class="panel"><h3>Purchase History</h3><table><tr><th>PO</th><th>Date</th><th>Supplier</th><th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr>
+ ${D.purchases.slice(0,100).map(p=>{const due=p.total-p.paid,st=due<=0?badge('Paid','var(--ok)'):p.paid>0?badge('Partial','var(--cu)'):badge('Unpaid','var(--bad)');
+  return `<tr><td>PO-${p.no}</td><td>${new Date(p.date).toLocaleDateString('en-GB')}</td><td>${p.supName}${p.note?'<br><small class="hint">'+p.note+'</small>':''}</td><td><small>${p.items.map(i=>i.name+' × '+i.qty).join(', ')}</small></td><td>${money(p.total)}</td><td>${money(p.paid)}</td><td>${money(due)}</td><td>${st}</td><td style="text-align:right">${due>0?`<button class="btn" data-pay="${p.no}">Pay</button>`:''}</td></tr>`}).join('')||'<tr><td colspan=9 class="hint">No purchases yet.</td></tr>'}</table></div>`;
+ $('#bs').onchange=e=>PD.sup=e.target.value;$('#bd').onchange=e=>PD.date=e.target.value;$('#bn').oninput=e=>PD.note=e.target.value;
+ $('#bq').oninput=e=>PD.qty=e.target.value;$('#bc').oninput=e=>PD.cost=e.target.value;$('#bpd').oninput=e=>PD.paid=e.target.value;
+ $('#bp').onchange=e=>{PD.pid=e.target.value;const p=D.products.find(x=>x.id==PD.pid);PD.cost=p&&p.cost?String(p.cost):'';$('#bc').value=PD.cost};
+ $('#bl').onclick=()=>{const p=D.products.find(x=>x.id==PD.pid),q=+PD.qty,c=+PD.cost;
+  if(!p)return toast('Select a product');if(!(q>0))return toast('Enter a quantity');if(PD.cost===''||!(c>=0))return toast('Enter the unit cost');
+  const e=PD.lines.find(l=>l.id===p.id);if(e){e.qty+=q;e.cost=c}else PD.lines.push({id:p.id,name:p.name,qty:q,cost:c});
+  PD.pid=PD.qty=PD.cost='';vBuy()};
+ document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{PD.lines.splice(+b.dataset.rl,1);vBuy()});
+ $('#bsv').onclick=()=>{if(!PD.sup)return toast('Select a supplier');if(!PD.lines.length)return toast('Add at least one item');
+  const sp=D.suppliers.find(s=>s.id==PD.sup),total=PD.lines.reduce((a,l)=>a+l.qty*l.cost,0),paid=Math.min(Math.max(+PD.paid||0,0),total),no=D.pseq++;
+  D.purchases.unshift({no,date:new Date(PD.date+'T12:00:00').toISOString(),sup:sp.id,supName:sp.name,note:PD.note,items:PD.lines.map(l=>({...l})),total,paid});
+  PD.lines.forEach(l=>{const p=D.products.find(x=>x.id===l.id);if(p){p.stock+=l.qty;p.cost=l.cost;move(p.id,p.name,'Purchase',l.qty,'PO-'+no,sp.name)}});
+  PD={sup:'',note:'',date:'',pid:'',qty:'',cost:'',paid:'',lines:[]};save();vBuy();toast('PO-'+no+' saved and stock updated')};
+ document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const p=D.purchases.find(x=>x.no===+b.dataset.pay),due=p.total-p.paid;
+  const a=parseFloat(prompt(`Payment to ${p.supName} for PO-${p.no}\nBalance due: ${due}\nAmount paid now:`,due));
+  if(!(a>0)||a>due)return toast('Enter an amount up to the balance due');p.paid+=a;save();vBuy()})}
+
+/* Purchasing page tabs: Purchases | Suppliers */
+let psub='buy';
+function purTabs(on){$('#main').insertAdjacentHTML('afterbegin',`<div class="tabs" style="max-width:360px"><div class="tab ${on==='buy'?'on':''}" data-pt="buy">Purchases</div><div class="tab ${on==='sup'?'on':''}" data-pt="sup">Suppliers</div></div>`);
+ document.querySelectorAll('[data-pt]').forEach(t=>t.onclick=()=>{psub=t.dataset.pt;psub==='buy'?vBuy():vSup()})}
+function vBuy(){psub='buy';vBuy0();purTabs('buy')}
+function vSup(){psub='sup';vSup0();purTabs('sup')}
+
+/* ================= Sales report ================= */
+function inRange(s){const sd=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),days=(sd(new Date())-sd(new Date(s.date)))/864e5;
+ return range==='all'||(range==='today'&&days===0)||(range==='yest'&&days===1)||(range==='7'&&days<7)||(range==='30'&&days<30)}
+const sumBy=(L,fn)=>{const m={};L.forEach(s=>fn(s).forEach(([k,v])=>m[k]=(m[k]||0)+v));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function vRep(){
+ const L=D.sales.filter(inRange),tot=L.reduce((a,s)=>a+s.total,0),
+ prof=L.reduce((a,s)=>a+s.items.reduce((b,i)=>b+(i.price-(i.cost??((D.products.find(p=>p.id===i.id)||{}).cost||0)))*i.qty,0)-(s.disc||0),0),catOf=i=>i.cat||(D.products.find(p=>p.id===i.id)||{}).cat||'Other';
+ const tbl=(h,r)=>`<div class="panel"><h3>${h}</h3><table>${r.map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td class="hint">No data</td></tr>'}</table></div>`;
+ $('#main').innerHTML=`<div class="bar"><select id="rg" style="width:200px">${[['today','Today'],['yest','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(([v,l])=>`<option value="${v}" ${range===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="stats"><div class="stat"><small>Total sales</small><div>${money(tot)}</div></div><div class="stat"><small>Orders</small><div>${L.length}</div></div><div class="stat"><small>Average order</small><div>${money(L.length?tot/L.length:0)}</div></div><div class="stat"><small>Gross profit (price − cost)</small><div>${money(prof)}</div></div><div class="stat"><small>Discounts given</small><div>${money(L.reduce((a,s)=>a+(s.disc||0),0))}</div></div></div>
+ <div class="two">${tbl('By payment type',sumBy(L,s=>[[s.pay||'Cash',s.total]]))}${tbl('By order type',sumBy(L,s=>[[s.ot||'-',s.total]]))}${tbl('By category',sumBy(L,s=>s.items.map(i=>[catOf(i),i.price*i.qty])))}${tbl('Top items',sumBy(L,s=>s.items.map(i=>[i.name,i.price*i.qty])).slice(0,10))}</div>
+ <div class="panel"><h3>Orders</h3><table><tr><th>#</th><th>Date</th><th>Order type</th><th>Payment</th><th>Total</th><th></th></tr>${L.slice(0,200).map(s=>`<tr><td>${s.no}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.ot||'-'}${s.extra?'<br><small class="hint">'+s.extra+'</small>':''}</td><td>${s.pay}</td><td>${money(s.total)}</td><td style="text-align:right"><button class="btn" data-r="${s.no}">Reprint</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No orders in this period.</td></tr>'}</table></div>`;
+ $('#rg').onchange=e=>{range=e.target.value;vRep()};
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>printReceipt(D.sales.find(s=>s.no===+b.dataset.r)))}
+
+/* ================= Settings (hub, restaurant, printer) ================= */
+let sub='';
+const backBtn='<button class="btn" id="bk" style="margin-bottom:14px">← Settings</button>';
+function bindK(){document.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{let v=el.value;const k=el.dataset.k;
+ if(['tax','width','dcharge'].includes(k))v=+v;if(k==='auto'||k==='block')v=v==='1';if(['printer','cert','key'].includes(k))v=v.trim();
+ D.set[k]=v;save();if(k==='cert'||k==='key')setupSecurity();toast('Saved')})}
+function vSet(){
+ if(sub==='rest')return vRest();if(sub==='print')return vPrint();if(sub==='menu')return vMenu(true);
+ const O=[['rest','Edit Restaurant','Business name, address, phone, tax name and number, currency, delivery charge and receipt footer.'],
+  ['print','Printer Settings','QZ Tray connection, certificate and private key, printer selection, paper width and auto-print.'],
+  ['menu','Edit Menu','Add and edit menu items with optional pictures, and manage categories.']];
+ $('#main').innerHTML=`<div class="two">${O.map(([k,t,d])=>`<div class="panel opt" data-s="${k}"><h3>${t} ›</h3><p class="hint">${d}</p></div>`).join('')}</div>
+ <div class="panel"><h3>Backup</h3><div class="bar"><button class="btn" id="ex">Export Backup</button><button class="btn" id="im">Import Backup</button><input type="file" id="fi" accept=".json" hidden></div><p class="hint">Exports everything: menu, pictures, sales, purchases, inventory and settings.</p></div>`;
+ document.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{sub=c.dataset.s;vSet()});
+ $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='pos-backup-'+Date.now()+'.json';a.click()};
+ $('#im').onclick=()=>$('#fi').click();
+ $('#fi').onchange=e=>{const r=new FileReader();r.onload=()=>{try{localStorage.setItem(K,JSON.stringify(JSON.parse(r.result)));D=load();save();theme();toast('Backup restored');vSet()}catch(x){toast('Invalid backup file')}};r.readAsText(e.target.files[0])}}
+function vRest(){const s=D.set,v=x=>String(x).replace(/"/g,'&quot;');
+ $('#main').innerHTML=backBtn+`<div class="panel"><h3>Restaurant Details</h3><div class="form">
+ <div><label>Restaurant name</label><input data-k="shop" value="${v(s.shop)}"></div>
+ <div><label>Phone</label><input data-k="phone" value="${v(s.phone)}"></div>
+ <div style="grid-column:1/-1"><label>Address</label><input data-k="addr" value="${v(s.addr)}"></div></div></div>
+ <div class="panel"><h3>Tax</h3><div class="form">
+ <div><label>Tax name (e.g. GST, Sales Tax, VAT)</label><input data-k="taxName" value="${v(s.taxName)}"></div>
+ <div><label>Tax registration number (NTN / STRN)</label><input data-k="taxNo" value="${v(s.taxNo)}"></div>
+ <div><label>Tax rate %</label><input data-k="tax" type="number" min="0" value="${s.tax}"></div></div></div>
+ <div class="panel"><h3>Billing</h3><div class="form">
+ <div><label>Currency symbol</label><input data-k="cur" value="${v(s.cur)}"></div>
+ <div><label>Delivery charge</label><input data-k="dcharge" type="number" min="0" value="${s.dcharge}"></div>
+ <div><label>Block sales when stock is 0</label><select data-k="block"><option value="1" ${s.block?'selected':''}>Yes</option><option value="0" ${!s.block?'selected':''}>No (allow selling)</option></select></div>
+ <div style="grid-column:1/-1"><label>Receipt footer message</label><input data-k="foot" value="${v(s.foot)}"></div></div>
+ <p class="hint">Changes are saved automatically. The tax name and number are printed on every receipt.</p></div>`;
+ $('#bk').onclick=()=>{sub='';vSet()};bindK()}
+function vPrint(){const s=D.set;
+ $('#main').innerHTML=backBtn+`<div class="panel"><h3>Receipt Printer (QZ Tray)</h3>
+ <div class="form"><div><label>Detected printers</label><select id="prs"><option value="">${s.printer?s.printer:'Click "Detect Printers"'}</option></select></div>
+ <div><label>Printer name (type it manually if detection is empty)</label><input id="pm2" data-k="printer" value="${s.printer}" placeholder="Exact name from Windows Printers &amp; scanners"></div>
+ <div><label>Paper width</label><select data-k="width"><option value="32" ${s.width==32?'selected':''}>58 mm (32 characters)</option><option value="42" ${s.width==42?'selected':''}>80 mm (42 characters)</option><option value="48" ${s.width==48?'selected':''}>80 mm compact (48 characters)</option></select></div>
+ <div><label>Auto-print after each order</label><select data-k="auto"><option value="1" ${s.auto?'selected':''}>Enabled</option><option value="0" ${!s.auto?'selected':''}>Disabled</option></select></div></div></div>
+ <div class="panel"><h3>QZ Tray Certificate &amp; Key</h3><div class="form"><div><label>Certificate (contents of digital-certificate.txt)</label><textarea data-k="cert" placeholder="-----BEGIN CERTIFICATE-----">${s.cert}</textarea></div>
+ <div><label>Private key (contents of private-key.pem)</label><textarea data-k="key" placeholder="-----BEGIN PRIVATE KEY-----">${s.key}</textarea></div></div>
+ <div class="bar"><button class="btn pri" id="det">Detect Printers</button><button class="btn" id="tp">Test Print</button></div>
+ <div id="dg"></div>
+ <p class="hint">The certificate and key are stored only in this browser. To avoid approval prompts, the same certificate must be trusted in QZ Tray (Advanced → Site Manager).</p></div>`;
+ $('#bk').onclick=()=>{sub='';vSet()};bindK();
+ $('#prs').onchange=e=>{if(!e.target.value)return;D.set.printer=e.target.value;$('#pm2').value=e.target.value;save()};
+ $('#det').onclick=detect;
+ $('#tp').onclick=()=>printReceipt({no:'TEST',date:new Date().toISOString(),items:[{name:'Test item',price:100,qty:1}],pay:'Cash',ot:'Dine In',extra:'Table 1',sub:100,disc:0,tax:0,fee:0,total:100})}
+
+/* ================= QZ Tray ================= */
+let secured='',conn=null;
+const msg=e=>String(e&&e.message||e||'Unknown error');
+const withTimeout=(p,ms,label)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+' timed out after '+ms/1000+'s')),ms))]);
+function setupSecurity(){
+ if(typeof qz==='undefined')return;
+ const c=D.set.cert.trim(),k=D.set.key.trim();
+ if(!c||!k||secured===c+k)return;secured=c+k;
+ qz.security.setCertificatePromise(res=>res(c));
+ qz.security.setSignatureAlgorithm('SHA512');
+ qz.security.setSignaturePromise(toSign=>res=>{
+  try{const sig=new KJUR.crypto.Signature({alg:'SHA512withRSA'});sig.init(KEYUTIL.getKey(k));sig.updateString(toSign);res(stob64(hextorstr(sig.sign())))}
+  catch(e){console.error('Signing failed:',e);res()}})}  /* unsigned fallback: QZ Tray shows its approval prompt instead of failing */
+function connect(){
+ if(typeof qz==='undefined')return Promise.reject(new Error('QZ Tray library did not load'));
+ setupSecurity();
+ if(qz.websocket.isActive())return Promise.resolve();
+ if(!conn)conn=qz.websocket.connect({retries:3,delay:1}).finally(()=>{conn=null;status()});
+ return conn}
+function status(){const on=typeof qz!=='undefined'&&qz.websocket.isActive();
+ $('#ps').innerHTML=`<i class="dot ${on?'ok':''}"></i><span>${on?'Printer connected':'Printer offline'}</span>`}
+async function detect(){
+ const dg=$('#dg'),btn=$('#det');dg.innerHTML='';btn.disabled=true;btn.textContent='Detecting...';
+ const log=(t,m)=>dg.insertAdjacentHTML('beforeend',`<div class="lg ${t}">${m}</div>`);
+ try{
+  if(typeof qz==='undefined')return log('er','<b>QZ library not loaded.</b> Check your internet connection and refresh the page.');
+  log('ok','QZ library loaded');
+  const c=D.set.cert.trim(),k=D.set.key.trim();
+  if(c&&k){try{KEYUTIL.getKey(k);log('ok','Private key parsed successfully')}catch(e){log('er','<b>Private key is invalid:</b> paste the full contents of private-key.pem including the BEGIN/END lines. QZ Tray will ask for approval until this is fixed.')}
+   if(!/BEGIN CERTIFICATE/.test(c))log('er','Certificate looks invalid: it should start with -----BEGIN CERTIFICATE-----')}
+  else log('in','No certificate/key set. QZ Tray will ask you to Allow each action.');
+  try{await withTimeout(connect(),20000,'Connection');log('ok','Connected to QZ Tray')}
+  catch(e){return log('er',`<b>Could not connect to QZ Tray:</b> ${msg(e)}<br>• Make sure QZ Tray is running (look for its icon in the system tray).<br>• If a QZ Tray window asks for permission, click <b>Allow</b>.<br>• Close any other browser tabs that use QZ Tray, then try again.`)}
+  let list=[];
+  try{const r=await withTimeout(qz.printers.find(),15000,'Printer search');list=Array.isArray(r)?r:(r?[r]:[])}
+  catch(e){log('er','Printer search failed: '+msg(e))}
+  let def='';try{def=await withTimeout(qz.printers.getDefault(),8000,'Default printer lookup')||''}catch(e){}
+  if(def&&!list.includes(def))list.push(def);
+  if(!list.length)return log('er','<b>No printers returned.</b> Type the exact printer name from Windows (Settings → Printers &amp; scanners) into the Printer name field, then press Test Print.');
+  log('ok',`${list.length} printer${list.length>1?'s':''} found`+(def?` · Windows default: <b>${def}</b>`:''));
+  $('#prs').innerHTML='<option value="">Select a printer</option>'+list.map(p=>`<option ${p===D.set.printer?'selected':''}>${p}</option>`).join('');
+  if(!D.set.printer||!list.includes(D.set.printer)){D.set.printer=def||list[0];$('#pm2').value=D.set.printer;$('#prs').value=D.set.printer;save()}
+  log('in','Selected printer: <b>'+D.set.printer+'</b>');toast(list.length+' printer(s) detected')
+ }finally{btn.disabled=false;btn.textContent='Detect Printers'}}
+
+/* ================= Receipt (ESC/POS) ================= */
+function receipt(s){
+ const W=D.set.width,E='\x1B',G='\x1D',line='-'.repeat(W),
+ lr=(a,b)=>{a=String(a);b=String(b);return a.slice(0,Math.max(1,W-b.length-1)).padEnd(W-b.length)+b+'\n'},m=n=>Number(n).toFixed(2);
+ let o=E+'@'+E+'a\x01'+E+'E\x01'+G+'!\x11'+D.set.shop+'\n'+G+'!\x00'+E+'E\x00'+(D.set.addr?D.set.addr+'\n':'')+(D.set.phone?D.set.phone+'\n':'')+(D.set.taxNo?(D.set.taxName||'Tax')+' No: '+D.set.taxNo+'\n':'')+E+'a\x00'+line+'\n';
+ o+=lr('Order #'+s.no,new Date(s.date).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}));
+ o+=E+'E\x01'+(s.ot||'')+E+'E\x00\n'+(s.extra?String(s.extra).slice(0,W*2)+'\n':'')+line+'\n';
+ s.items.forEach(i=>{o+=i.name.slice(0,W)+'\n'+lr('  '+i.qty+' x '+m(i.price),m(i.qty*i.price))});
+ o+=line+'\n'+lr('Subtotal',m(s.sub));
+ if(s.disc)o+=lr('Discount','-'+m(s.disc));if(s.tax)o+=lr((D.set.taxName||'Tax')+' '+D.set.tax+'%',m(s.tax));if(s.fee)o+=lr('Delivery',m(s.fee));
+ o+=E+'E\x01'+G+'!\x01'+lr('TOTAL',m(s.total))+G+'!\x00'+E+'E\x00'+lr('Payment',s.pay)+line+'\n'+E+'a\x01'+D.set.foot+'\n'+E+'a\x00\n\n\n'+G+'V\x41\x03';
+ return o}
+async function printReceipt(s){
+ try{
+  if(!D.set.printer)return toast('Select or enter a printer in Settings first');
+  await withTimeout(connect(),20000,'Connection');
+  await qz.print(qz.configs.create(D.set.printer,{encoding:'CP437'}),[{type:'raw',format:'plain',data:receipt(s)}]);
+  toast('Receipt printed')
+ }catch(e){console.error(e);toast('Print failed: '+msg(e))}}
+
+/* ================= Start ================= */
+theme();render();status();$('#lo').innerHTML=svg('out');
+setInterval(()=>{try{status()}catch(e){}},4000);
+
+/* ================= Sign in ================= */
+const AUTH={u:'admin',p:'admin123'};
+const isAuthed=()=>{try{return sessionStorage.getItem('copperpos_auth')==='1'}catch(e){return false}};
+function showLogin(on){$('#login').style.display=on?'grid':'none';document.querySelector('.app').style.visibility=on?'hidden':'visible'}
+let booted=false;
+function bootQZ(){if(booted)return;booted=true;
+ if(typeof qz!=='undefined')try{qz.websocket.setClosedCallbacks(()=>status())}catch(e){}
+ if(typeof qz!=='undefined'&&D.set.cert&&D.set.key)connect().catch(()=>{})}
+$('#lf').onsubmit=e=>{e.preventDefault();
+ if($('#lu').value.trim()===AUTH.u&&$('#lp').value===AUTH.p){
+  try{sessionStorage.setItem('copperpos_auth','1')}catch(x){}
+  $('#le').textContent='';$('#lp').value='';showLogin(false);bootQZ()}
+ else{$('#le').textContent='Incorrect username or password.';$('#lp').select()}};
+$('#lo').onclick=()=>{try{sessionStorage.removeItem('copperpos_auth')}catch(x){}side(false);tab='pos';render();showLogin(true);$('#lu').focus()};
+if(isAuthed()){showLogin(false);bootQZ()}else{showLogin(true);$('#lu').focus()}
+</script>
+</body>
+</html>

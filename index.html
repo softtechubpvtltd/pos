@@ -111,6 +111,19 @@ header{flex-wrap:wrap}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
 @media(max-width:1000px){.sl{grid-template-columns:1fr}}
 pre.slip{background:#fff;color:#111;border:1px dashed var(--line);border-radius:8px;padding:14px;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;margin:0;max-width:100%}
+.btn.pri .bdg{background:#fff;color:var(--cu)}.bdg.r{background:var(--bad)}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hgrid{grid-template-columns:1fr}}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hh{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.hh span{color:var(--mu);font-size:11px}
+.hi div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.ht{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding-top:6px;font-size:14px}
+.hb{display:flex;gap:6px;margin-top:2px}.hb .btn{padding:6px 8px;font-size:12px;flex:1}
+.inote{color:var(--cu2);font-weight:500}
+.nb2{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--inp);color:var(--mu);cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.nb2.has{color:#fff;background:var(--cu);border-color:var(--cu)}.nb2 svg{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -128,8 +141,9 @@ pre.slip{background:#fff;color:#111;border:1px dashed var(--line);border-radius:
  <button class="ib" id="mb" title="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  <h1 id="ttl">Sale</h1><span class="sp"></span>
  <div class="clk" id="clk"></div>
+ <button class="btn" id="nb">+ New Order</button>
  <button class="btn" id="hb">Hold Orders<span class="bdg" id="hc">0</span></button>
- <button class="btn" id="tb">Dine In Tables</button>
+ <button class="btn" id="tb">Dine In Tables<span class="bdg r" id="tc2">0</span></button>
  <div class="pill" id="ps" title="Printer settings"><i class="dot"></i><span>Printer</span></div>
  <button class="ib" id="lo" title="Sign out"></button>
 </header>
@@ -150,14 +164,15 @@ const DEF={cats:[{name:'Drinks',ic:'🥤'},{name:'Food',ic:'🍔'}],
  products:[{id:1,name:'Tea',price:80,cat:'Drinks',ic:'☕',stock:100},{id:2,name:'Soft Drink',price:120,cat:'Drinks',ic:'🥤',stock:80},
  {id:3,name:'Zinger Burger',price:450,cat:'Food',ic:'🍔',stock:40},{id:4,name:'Fries',price:180,cat:'Food',ic:'🍟',stock:60},{id:5,name:'Pizza Slice',price:300,cat:'Food',ic:'🍕',stock:30}],
  sales:[],cart:[],seq:1,suppliers:[],purchases:[],moves:[],pseq:1,ot:'Dine In',pm:'Cash',extra:'',disc:0,
- holds:[],table:'',cname:'',caddr:'',dfee:'',svcOv:'',server:'',emps:[],tables:Array.from({length:20},(_,i)=>({id:i+1,name:'Table '+(i+1)})),
+ holds:[],table:'',cname:'',caddr:'',dfee:'',svcOv:'',server:'',emps:[],exps:[],closings:[],tables:Array.from({length:20},(_,i)=>({id:i+1,name:'Table '+(i+1)})),
  set:{shop:'My Shop',addr:'',phone:'',tax:0,dcharge:0,width:32,printer:'',auto:true,block:true,taxName:'Tax',taxNo:'',foot:'Thank you for visiting!',cert:'',key:'',cur:'Rs.',theme:'light',svcType:'percent',svcVal:0,svcName:'Service Charge',
- cs_name:true,cs_size:'large',cs_addr:true,cs_phone:true,cs_tax:true,cs_server:true,cs_cust:true,cs_price:true,cs_big:true,cs_sep:'-',cs_head:'',cs_copies:1,
- kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_copies:1}};
+ cs_name:true,cs_size:'large',cs_addr:true,cs_phone:true,cs_tax:true,cs_server:true,cs_cust:true,cs_price:true,cs_big:true,cs_sep:'-',cs_change:true,cs_head:'',cs_copies:1,
+ kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_notes:true,kot_copies:1}};
 function load(){try{const s=JSON.parse(localStorage.getItem(K)||'{}'),d={...structuredClone(DEF),...s,set:{...DEF.set,...(s.set||{})}};
  if(!s.cats)d.cats=[...new Set(d.products.map(p=>p.cat))].map(n=>({name:n,ic:(d.products.find(p=>p.cat===n)||{}).ic||'📦'}));
  if(d.set.foot==='Shukriya! Phir tashreef layein')d.set.foot=DEF.set.foot;
- d.set.theme='light';if(!Array.isArray(d.holds))d.holds=[];if(!Array.isArray(d.emps))d.emps=[];if(!Array.isArray(d.tables))d.tables=structuredClone(DEF.tables);
+ d.set.theme='light';if(!Array.isArray(d.holds))d.holds=[];if(!Array.isArray(d.emps))d.emps=[];if(!Array.isArray(d.exps))d.exps=[];if(!Array.isArray(d.closings))d.closings=[];
+ {let k=0;[...d.sales,...d.holds].forEach(o=>{if(!o.id)o.id='x'+(k++)+'-'+o.no})}if(!Array.isArray(d.tables))d.tables=structuredClone(DEF.tables);
  return d}catch(e){return structuredClone(DEF)}}
 let D=load();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast('Storage is full')}};
@@ -170,6 +185,9 @@ const IC={pos:'<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11a3 3 0 100-6M22 20c0-2.6-1.7-4.6-4-5.4"/>',
+ close:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ note:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ fin:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M7 6l9-3v3"/>',
  out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
  inv:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>',
  buy:'<path d="M6 2L4 6v14h16V6l-2-4z"/><path d="M4 6h16M9 10a3 3 0 006 0"/>',
@@ -177,7 +195,7 @@ const IC={pos:'<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const TT={pos:'Sale',inv:'Inventory',buy:'Purchasing',emp:'Employees',rep:'Sales Report',set:'Settings'};
+const TT={pos:'Sale',inv:'Inventory',buy:'Purchasing',emp:'Employees',rep:'Sales Report',close:'Closing',fin:'Finance',set:'Settings'};
 
 /* ================= Shell: sidebar, theme ================= */
 $('#side').innerHTML=`<div class="brand"><span class="logo">C</span>Copper POS</div>`+Object.keys(TT).map(k=>`<button data-t="${k}">${svg(k)}${TT[k]}</button>`).join('');
@@ -187,16 +205,17 @@ $('#mb').onclick=()=>side(!$('#side').classList.contains('o'));$('#ov').onclick=
 $('#ps').onclick=()=>{tab='set';sub='print';render()};
 document.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='set')sub='';side(false);render()});
 const TITLES={...TT,hold:'Hold Orders',tables:'Dine In Tables'};
-function render(){({pos:vPos,inv:vInv,buy:()=>psub==='sup'?vSup():vBuy(),rep:vRep,emp:vEmp,set:vSet,hold:vHold,tables:vTables})[tab]();$('#ttl').textContent=TITLES[tab];hbadge();
+function render(){({pos:vPos,inv:vInv,buy:()=>psub==='sup'?vSup():vBuy(),rep:vRep,emp:vEmp,close:vClose,fin:vFin,set:vSet,hold:vHold,tables:vTables})[tab]();$('#ttl').textContent=TITLES[tab];hbadge();[['nb','pos'],['hb','hold'],['tb','tables']].forEach(([b,t])=>$('#'+b).classList.toggle('pri',tab===t));
  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
 
 /* ================= Sale ================= */
 const svcDef=b=>{const v=+D.set.svcVal||0;return !v?0:(D.set.svcType==='fixed'?v:b*v/100)};
 function totals(){const sub=D.cart.reduce((a,i)=>a+i.price*i.qty,0),disc=Math.min(+D.disc||0,sub),base=sub-disc,tax=base*D.set.tax/100,
  fee=D.ot==='Delivery'&&D.cart.length?Math.max(0,+D.dfee||0):0,
- ov=D.svcOv!==''&&D.svcOv!=null,svc=D.ot==='Dine In'&&D.cart.length?(ov?Math.max(0,+D.svcOv||0):svcDef(base)):0,
- svcLbl=(D.set.svcName||'Service Charge')+(!ov&&D.set.svcType==='percent'&&+D.set.svcVal?' ('+D.set.svcVal+'%)':'');
- return{sub,disc,tax,fee,svc,svcLbl,total:base+tax+fee+svc}}
+ ov=D.svcOv!==''&&D.svcOv!=null,dine=D.ot==='Dine In'&&D.cart.length>0,svc=dine?(ov?Math.max(0,+D.svcOv||0):svcDef(base)):0,
+ svcPct=dine&&!ov&&D.set.svcType==='percent'?(+D.set.svcVal||0):0,
+ svcLbl=(D.set.svcName||'Service Charge')+(svcPct?' ('+svcPct+'%)':'');
+ return{sub,disc,tax,fee,svc,svcPct,svcLbl,total:base+tax+fee+svc}}
 const fmtDT=d=>new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const esc=x=>String(x==null?'':x).replace(/"/g,'&quot;');
 const svOpts=()=>D.emps.length?`<div class="bar" style="margin:8px 0 0;flex-wrap:nowrap"><select id="sv"><option value="">Server (optional)</option>${D.emps.slice().sort((a,b)=>a.code-b.code).map(e=>`<option value="${e.id}" ${D.server==e.id?'selected':''}>${e.name} · ${e.code}</option>`).join('')}</select><input id="sc" inputmode="numeric" maxlength="3" placeholder="Code" style="width:78px;flex:none"></div>`:'<p class="hint" style="margin-top:8px">Add employees in the Employees page to assign a server.</p>';
@@ -216,11 +235,8 @@ function vPos(){
  <div class="tabs" style="margin-bottom:0">${OT.map(o=>`<div class="tab ${o===D.ot?'on':''}" data-o="${o}" style="min-width:70px;padding:8px 4px;font-size:13px">${o}</div>`).join('')}</div>
  <div style="margin-top:10px">${ctxHTML()}</div><div class="items" id="items"></div>
  <div class="tot" id="tot"></div>
- <div class="bar" style="margin:10px 0 8px"><input id="disc" type="number" min="0" placeholder="Discount amount" value="${D.disc||''}"></div>
- <div class="tabs" style="margin-bottom:8px">${PM.map(p=>`<div class="tab ${p===D.pm?'on':''}" data-p="${p}">${p}</div>`).join('')}</div>
- <div class="bar" style="margin:0"><button class="btn bad" id="clr">Clear</button><button class="btn" id="hold">Hold Order</button><button class="btn pri" id="pay1" style="flex:1">Pay &amp; Print</button></div></div></div>`;
+ <div class="bar" style="margin:12px 0 0"><button class="btn bad" id="clr">Clear</button><button class="btn" id="hold">Hold Order</button><button class="btn pri" id="pay1" style="flex:1">Pay</button></div></div></div>`;
  document.querySelectorAll('[data-o]').forEach(t=>t.onclick=()=>setOT(t.dataset.o));
- document.querySelectorAll('[data-p]').forEach(t=>t.onclick=()=>{D.pm=t.dataset.p;save();vPos()});
  $('#sq').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;vPos();const n=$('#sq');n.focus();n.setSelectionRange(p,p)};
  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cat=c.dataset.c;vPos()});
  document.querySelectorAll('.card').forEach(c=>{
@@ -235,14 +251,14 @@ function vPos(){
  if($('#sv'))$('#sv').onchange=e=>{D.server=e.target.value;save()};
  if($('#sc'))$('#sc').oninput=e=>{const c=e.target.value.trim();if(c.length!==3)return;
   const m=D.emps.find(x=>String(x.code)===c);if(m){D.server=m.id;save();$('#sv').value=m.id;toast('Server: '+m.name)}else toast('No employee with code '+c)};
- $('#disc').oninput=e=>{D.disc=+e.target.value;save();cartUI()};
  $('#clr').onclick=()=>{clearOrder();save();vPos()};
  $('#hold').onclick=holdOrder;$('#pay1').onclick=payNow;cartUI()}
 function cartUI(){
- $('#items').innerHTML=D.cart.map(i=>`<div class="row"><div class="n">${i.name}<br><small class="hint">${money(i.price)}</small></div><div class="q"><button data-m="${i.id}">−</button><b>${i.qty}</b><button data-a="${i.id}">+</button></div><b>${money(i.price*i.qty)}</b></div>`).join('')||'<p class="hint">Tap a product to add it to the order.</p>';
- const t=totals();$('#tot').innerHTML=`<div><span>Subtotal</span><span>${money(t.sub)}</span></div><div><span>Discount</span><span>- ${money(t.disc)}</span></div><div><span>${D.set.taxName||'Tax'} (${D.set.tax}%)</span><span>${money(t.tax)}</span></div>${D.ot==='Dine In'&&t.svc>0?`<div><span>${t.svcLbl}</span><span>${money(t.svc)}</span></div>`:''}${D.ot==='Delivery'?`<div><span>Delivery charges</span><span>${money(t.fee)}</span></div>`:''}<div class="g"><span>Total</span><span>${money(t.total)}</span></div>`;
+ $('#items').innerHTML=D.cart.map(i=>`<div class="row"><div class="n">${i.name}<br><small class="hint">${money(i.price)}</small>${i.note?`<br><small class="inote">${escH(i.note)}</small>`:''}</div><button class="nb2 ${i.note?'has':''}" data-n="${i.id}" title="Add a note for the kitchen">${svg('note')}</button><div class="q"><button data-m="${i.id}">−</button><b>${i.qty}</b><button data-a="${i.id}">+</button></div><b>${money(i.price*i.qty)}</b></div>`).join('')||'<p class="hint">Tap a product to add it to the order.</p>';
+ const t=totals();$('#tot').innerHTML=`<div><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.disc?`<div><span>Discount</span><span>- ${money(t.disc)}</span></div>`:''}${D.set.tax?`<div><span>${D.set.taxName||'Tax'} (${D.set.tax}%)</span><span>${money(t.tax)}</span></div>`:''}${D.ot==='Dine In'&&t.svc>0?`<div><span>${t.svcLbl}</span><span>${money(t.svc)}</span></div>`:''}${D.ot==='Delivery'?`<div><span>Delivery charges</span><span>${money(t.fee)}</span></div>`:''}<div class="g"><span>Total</span><span>${money(t.total)}</span></div>`;
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>chg(+b.dataset.m,-1));
- document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>chg(+b.dataset.a,1))}
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>chg(+b.dataset.a,1));
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>itemNote(+b.dataset.n))}
 function add(id){const p=D.products.find(x=>x.id===id),i=D.cart.find(x=>x.id===id);
  if(D.set.block&&(i?i.qty:0)+1>p.stock)return toast(p.stock>0?'Only '+p.stock+' left in stock':'Out of stock');
  if(i)i.qty++;else D.cart.push({id,name:p.name,price:p.price,cost:p.cost||0,qty:1,cat:p.cat});save();cartUI()}
@@ -250,63 +266,95 @@ function chg(id,d){const i=D.cart.find(x=>x.id===id);
  if(d>0&&D.set.block){const p=D.products.find(x=>x.id===id);if(p&&i.qty+1>p.stock)return toast('Only '+p.stock+' left in stock')}
  i.qty+=d;if(i.qty<=0)D.cart=D.cart.filter(x=>x!==i);save();cartUI()}
 
-/* ================= Placing orders: Hold or Pay ================= */
+/* ================= Placing orders: Hold, or Pay (with popup) ================= */
 const clearOrder=()=>{D.cart=[];D.disc=0;D.cname='';D.caddr='';D.dfee='';D.table='';D.svcOv='';D.server=''};
 const extraOf=o=>[o.table,o.server&&'Server: '+o.server.name,o.cname,o.caddr].filter(Boolean).join(' · ');
 function validOrder(){
  if(!D.cart.length){toast('The order is empty');return false}
  if(D.ot==='Dine In'&&!D.table){toast('Select a table first');chooseTable();return false}
  return true}
-function orderFromCart(){const t=totals(),ot=D.ot,e=(ot==='Dine In'||ot==='Pickup')?D.emps.find(x=>x.id==D.server):null,
- o={no:D.seq++,items:D.cart.map(i=>({...i})),ot,table:ot==='Dine In'?D.table:'',cname:D.cname||'',caddr:ot==='Delivery'?(D.caddr||''):'',server:e?{code:e.code,name:e.name}:null,...t};
+function buildOrder(){const t=totals(),ot=D.ot,e=(ot==='Dine In'||ot==='Pickup')?D.emps.find(x=>x.id==D.server):null,
+ o={id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:D.cart.map(i=>({...i})),ot,table:ot==='Dine In'?D.table:'',cname:D.cname||'',caddr:ot==='Delivery'?(D.caddr||''):'',server:e?{code:e.code,name:e.name}:null,...t};
  o.extra=extraOf(o);return o}
 function takeStock(o){o.items.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(p){p.stock=Math.max(0,p.stock-i.qty);move(p.id,p.name,'Sale',-i.qty,'Order #'+o.no)}})}
 async function holdOrder(){if(!validOrder())return;
- const o=orderFromCart();o.placed=new Date().toISOString();takeStock(o);D.holds.unshift(o);clearOrder();save();vPos();hbadge();
+ const o=buildOrder();o.no=D.seq++;o.placed=new Date().toISOString();takeStock(o);D.holds.unshift(o);clearOrder();save();vPos();hbadge();
  toast('Order #'+o.no+' placed. Payment is pending.');if(D.set.kot_on)await printKOT(o,true)}
-async function payNow(){if(!validOrder())return;
- const o=orderFromCart();o.placed=o.date=new Date().toISOString();o.pay=D.pm;takeStock(o);D.sales.unshift(o);clearOrder();save();vPos();
- toast('Order #'+o.no+' paid');if(D.set.kot_on)await printKOT(o,true);if(D.set.auto)await printReceipt(o)}
-async function payHold(no){const i=D.holds.findIndex(h=>h.no===no);if(i<0)return;
- const o=D.holds.splice(i,1)[0];o.pay=HP[no]||'Cash';o.date=new Date().toISOString();D.sales.unshift(o);save();render();
- toast('Order #'+no+' paid');if(D.set.auto)await printReceipt(o)}
-function cancelHold(no){const h=D.holds.find(x=>x.no===no);if(!h||!confirm('Cancel order #'+no+'? Its stock will be returned.'))return;
+function recalc(o,disc){const d=Math.min(Math.max(0,+disc||0),o.sub),base=o.sub-d,tax=base*(+D.set.tax||0)/100,svc=o.svcPct?base*o.svcPct/100:(o.svc||0),fee=o.fee||0;
+ return{disc:d,tax,svc,fee,total:base+tax+svc+fee}}
+function openPay(o,title,method,cb){
+ const m=$('#mod'),st={disc:+o.disc||0,method:PM.includes(method)?method:'Cash',recv:''},cur=()=>recalc(o,st.disc);
+ m.innerHTML=`<div class="mbox" style="max-width:440px"><div class="bar" style="justify-content:space-between;margin-bottom:2px"><h3 style="margin:0">${title}</h3><button class="btn" id="px">Close</button></div>
+ <div class="hint" style="margin-bottom:12px">${o.ot}${o.table?' · '+o.table:''}${o.server?' · Server: '+o.server.name:''}</div>
+ <div class="tot" id="pt"></div>
+ <label class="hint" style="display:block;margin:12px 0 4px">Discount</label><input id="pd" type="number" min="0" value="${st.disc||''}" placeholder="Discount amount (optional)">
+ <div class="tabs" id="pm" style="margin:12px 0 8px">${PM.map(x=>`<div class="tab" data-pm="${x}">${x}</div>`).join('')}</div>
+ <div id="rw"><label class="hint" style="display:block;margin-bottom:4px">Amount received</label><input id="pr" type="number" min="0" placeholder="Enter the amount received"><div class="bar" id="qk" style="margin:8px 0 0"></div></div>
+ <div id="ch" style="margin:12px 0;font-size:16px;font-weight:600"></div>
+ <div class="bar" style="margin:0"><button class="btn" id="pc">Cancel</button><button class="btn pri" id="pg" style="flex:1">Pay &amp; Print</button></div></div>`;
+ m.style.display='grid';m.onclick=e=>{if(e.target===m)closeMod()};$('#px').onclick=$('#pc').onclick=closeMod;
+ const recvOf=t=>st.method!=='Cash'||st.recv===''?t.total:(parseFloat(st.recv)||0);
+ function upd(){const t=cur(),cash=st.method==='Cash',recv=recvOf(t),diff=recv-t.total;
+  $('#pt').innerHTML=`<div><span>Subtotal</span><span>${money(o.sub)}</span></div>${t.disc?`<div><span>Discount</span><span>- ${money(t.disc)}</span></div>`:''}${t.tax?`<div><span>${D.set.taxName||'Tax'}</span><span>${money(t.tax)}</span></div>`:''}${t.svc?`<div><span>${o.svcLbl||'Service Charge'}</span><span>${money(t.svc)}</span></div>`:''}${t.fee?`<div><span>Delivery charges</span><span>${money(t.fee)}</span></div>`:''}<div class="g"><span>Total payable</span><span>${money(t.total)}</span></div>`;
+  document.querySelectorAll('#pm .tab').forEach(x=>x.classList.toggle('on',x.dataset.pm===st.method));
+  $('#rw').style.display=cash?'block':'none';
+  if(cash){const T=Math.ceil(t.total-1e-9),v=[T];[100,500,1000,5000].forEach(s=>{const x=Math.ceil(t.total/s)*s;if(x>T&&!v.includes(x))v.push(x)});
+   $('#qk').innerHTML=v.slice(0,4).map((x,i)=>`<button class="btn" data-q="${x}" style="padding:5px 10px;font-size:12px">${i?money(x):'Exact '+money(x)}</button>`).join('');
+   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{st.recv=b.dataset.q;$('#pr').value=st.recv;upd()})}
+  $('#ch').innerHTML=cash?(st.recv===''?'<span class="hint">Enter the amount received to see the change</span>':diff>=0?`<span style="color:var(--ok)">Change to return: ${money(diff)}</span>`:`<span style="color:var(--bad)">Still short: ${money(-diff)}</span>`):`<span class="hint">${st.method}: ${money(t.total)} will be charged</span>`;
+  $('#pg').disabled=diff<-0.005}
+ document.querySelectorAll('#pm .tab').forEach(x=>x.onclick=()=>{st.method=x.dataset.pm;upd()});
+ $('#pd').oninput=e=>{st.disc=+e.target.value||0;upd()};$('#pr').oninput=e=>{st.recv=e.target.value;upd()};
+ const go=()=>{const t=cur(),recv=recvOf(t);if(recv<t.total-0.005)return;closeMod();D.pm=st.method;save();cb({...t,pay:st.method,received:recv,change:Math.max(0,recv-t.total)})};
+ $('#pg').onclick=go;m.onkeydown=e=>{if(e.key==='Enter'&&!$('#pg').disabled)go()};
+ upd();setTimeout(()=>{const f=st.method==='Cash'?$('#pr'):$('#pg');if(f)f.focus()},60)}
+function payNow(){if(!validOrder())return;
+ const o=buildOrder();
+ openPay(o,'Pay',D.pm,async r=>{o.no=D.seq++;Object.assign(o,r);o.placed=o.date=new Date().toISOString();
+  takeStock(o);D.sales.unshift(o);clearOrder();save();vPos();toast('Order #'+o.no+' paid');
+  if(D.set.kot_on)await printKOT(o,true);if(D.set.auto)await printReceipt(o)})}
+function payHold(id){const h=D.holds.find(x=>x.id===id);if(!h)return;const no=h.no;
+ openPay(h,'Pay Order #'+no,D.pm,async r=>{const i=D.holds.indexOf(h);if(i<0)return;
+  D.holds.splice(i,1);Object.assign(h,r);h.date=new Date().toISOString();D.sales.unshift(h);save();render();
+  toast('Order #'+no+' paid');if(D.set.auto)await printReceipt(h)})}
+function cancelHold(id){const h=D.holds.find(x=>x.id===id);if(!h)return;const no=h.no;if(!confirm('Cancel order #'+no+'? Its stock will be returned.'))return;
  h.items.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(p){p.stock+=i.qty;move(p.id,p.name,'Cancelled order',i.qty,'Order #'+no)}});
  D.holds=D.holds.filter(x=>x!==h);save();render()}
 
 /* ================= Hold orders, tables, clock ================= */
-let HP={},selT='';
+let selT='';
 const tblOrders=n=>D.holds.filter(h=>h.ot==='Dine In'&&h.table===n);
-function hbadge(){const n=D.holds.length,e=$('#hc');e.textContent=n;e.style.display=n?'inline-block':'none'}
+const busyTables=()=>new Set(D.holds.filter(h=>h.ot==='Dine In'&&h.table).map(h=>h.table)).size;
+function hbadge(){const n=D.holds.length,e=$('#hc'),t=busyTables(),f=$('#tc2');
+ e.textContent=n;e.style.display=n?'inline-block':'none';f.textContent=t;f.style.display=t?'inline-block':'none'}
 function tick(){const n=new Date();$('#clk').innerHTML=`<b>${n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</b><small>${n.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}</small>`}
+$('#nb').onclick=()=>{tab='pos';side(false);render()};
 $('#hb').onclick=()=>{tab='hold';side(false);render()};$('#tb').onclick=()=>{tab='tables';side(false);render()};
-const holdCard=h=>`<div class="panel"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><b>Order #${h.no} · ${h.ot}${h.table?' · '+h.table:''}</b><span class="hint">${fmtDT(h.placed)}</span></div>
- ${h.cname||h.caddr||h.server?`<div class="hint" style="margin-bottom:6px">${[h.server&&'Server: '+h.server.name+' ('+h.server.code+')',h.cname,h.caddr].filter(Boolean).join(' · ')}</div>`:''}
- <table>${h.items.map(i=>`<tr><td>${i.name} × ${i.qty}</td><td style="text-align:right">${money(i.price*i.qty)}</td></tr>`).join('')}
- ${h.disc?`<tr><td class="hint">Discount</td><td style="text-align:right">- ${money(h.disc)}</td></tr>`:''}${h.tax?`<tr><td class="hint">${D.set.taxName||'Tax'}</td><td style="text-align:right">${money(h.tax)}</td></tr>`:''}${h.svc?`<tr><td class="hint">${h.svcLbl||'Service Charge'}</td><td style="text-align:right">${money(h.svc)}</td></tr>`:''}${h.fee?`<tr><td class="hint">Delivery charges</td><td style="text-align:right">${money(h.fee)}</td></tr>`:''}
- <tr><td><b>Total</b></td><td style="text-align:right"><b>${money(h.total)}</b></td></tr></table>
- <div class="tabs" style="margin:12px 0 8px">${PM.map(p=>`<div class="tab ${(HP[h.no]||'Cash')===p?'on':''}" data-hp="${h.no}|${p}">${p}</div>`).join('')}</div>
- <div class="bar" style="margin:0"><button class="btn bad" data-hx="${h.no}">Cancel</button><button class="btn" data-hk="${h.no}">Print KOT</button><button class="btn pri" data-hpay="${h.no}" style="flex:1">Pay &amp; Print</button></div></div>`;
-function bindHold(re){
- document.querySelectorAll('[data-hp]').forEach(t=>t.onclick=()=>{const[n,p]=t.dataset.hp.split('|');HP[n]=p;re()});
- document.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>cancelHold(+b.dataset.hx));
- document.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>printKOT(D.holds.find(h=>h.no===+b.dataset.hk)));
- document.querySelectorAll('[data-hpay]').forEach(b=>b.onclick=()=>payHold(+b.dataset.hpay))}
+const holdCard=h=>{const show=h.items.slice(0,4),inc=[h.svc&&'service '+money(h.svc),h.fee&&'delivery '+money(h.fee)].filter(Boolean).join(' + ');
+ return `<div class="hcard"><div class="hh"><b>#${h.no} · ${h.ot}${h.table?' · '+h.table:''}</b><span>${fmtDT(h.placed)}</span></div>
+ ${h.cname||h.caddr||h.server?`<div class="hint">${[h.server&&'Server: '+h.server.name+' ('+h.server.code+')',h.cname,h.caddr].filter(Boolean).join(' · ')}</div>`:''}
+ <div class="hi">${show.map(i=>`<div><span>${i.qty} × ${i.name}${i.note?'<br><small class="inote">'+escH(i.note)+'</small>':''}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}${h.items.length>4?`<div class="hint">+ ${h.items.length-4} more item(s)</div>`:''}</div>
+ <div class="ht"><span>Total</span><b>${money(h.total)}</b></div>${inc?`<div class="hint">incl. ${inc}</div>`:''}
+ <div class="hb"><button class="btn pri" data-hpay="${h.id}">Pay</button><button class="btn" data-hk="${h.id}">KOT</button><button class="btn bad" data-hx="${h.id}">Cancel</button></div></div>`};
+function bindHold(){
+ document.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>cancelHold(b.dataset.hx));
+ document.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>printKOT(D.holds.find(h=>h.id===b.dataset.hk)));
+ document.querySelectorAll('[data-hpay]').forEach(b=>b.onclick=()=>payHold(b.dataset.hpay))}
 function vHold(){
- $('#main').innerHTML=D.holds.length?`<div class="two">${D.holds.map(holdCard).join('')}</div>`:'<div class="panel"><h3>No hold orders</h3><p class="hint">Orders placed with "Hold Order" appear here until they are paid.</p></div>';
- bindHold(vHold)}
-const legend='<div class="bar"><span class="lg2"><i class="sw g"></i>Free</span><span class="lg2"><i class="sw r"></i>Order placed (unpaid)</span></div>';
+ $('#main').innerHTML=D.holds.length?`<div class="bar"><b>${D.holds.length} order${D.holds.length>1?'s':''} on hold</b><span class="hint">Payment pending</span></div><div class="hgrid">${D.holds.map(holdCard).join('')}</div>`:'<div class="panel"><h3>No hold orders</h3><p class="hint">Orders placed with "Hold Order" appear here until they are paid.</p></div>';
+ bindHold()}
+const legend=()=>`<div class="bar"><span class="lg2"><i class="sw g"></i>Free</span><span class="lg2"><i class="sw r"></i>Order placed (unpaid)</span><span class="lg2"><b>${busyTables()}</b>&nbsp;of ${D.tables.length} tables occupied</span></div>`;
 const tilesHTML=sel=>D.tables.map(t=>{const o=tblOrders(t.name),amt=o.reduce((a,h)=>a+h.total,0);
  return `<div class="tbl ${o.length?'red':'green'} ${sel===t.name?'sel':''}" data-tn="${esc(t.name)}"><b>${t.name}</b><small>${o.length?o.length+' order'+(o.length>1?'s':'')+' · '+money(amt):'Free'}</small></div>`}).join('')||'<p class="hint">No tables yet. Create them in Settings → Edit Tables.</p>';
 function vTables(){
  const sel=selT&&tblOrders(selT).length?selT:'';
- $('#main').innerHTML=legend+`<div class="tgrid">${tilesHTML(sel)}</div>`+(sel?`<h3 style="margin:18px 0 10px">${sel} · unpaid orders</h3><div class="two">${tblOrders(sel).map(holdCard).join('')}</div>`:'<p class="hint" style="margin-top:14px">Tap a red table to see and pay its orders, or a green table to start a new order.</p>');
+ $('#main').innerHTML=legend()+`<div class="tgrid">${tilesHTML(sel)}</div>`+(sel?`<h3 style="margin:18px 0 10px">${sel} · unpaid orders</h3><div class="hgrid">${tblOrders(sel).map(holdCard).join('')}</div>`:'<p class="hint" style="margin-top:14px">Tap a red table to see and pay its orders, or a green table to start a new order.</p>');
  document.querySelectorAll('[data-tn]').forEach(t=>t.onclick=()=>{const n=t.dataset.tn;
   if(tblOrders(n).length){selT=n;vTables()}else{D.ot='Dine In';D.table=n;save();tab='pos';render()}});
- bindHold(vTables)}
-const closeMod=()=>{$('#mod').style.display='none';$('#mod').innerHTML=''};
+ bindHold()}
+const closeMod=()=>{const m=$('#mod');m.style.display='none';m.innerHTML='';m.onclick=null;m.onkeydown=null};
 function chooseTable(){const m=$('#mod');
- m.innerHTML=`<div class="mbox"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">Select a table</h3><button class="btn" id="mx">Close</button></div>${legend}<div class="tgrid">${tilesHTML(D.table)}</div></div>`;
+ m.innerHTML=`<div class="mbox"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">Select a table</h3><button class="btn" id="mx">Close</button></div>${legend()}<div class="tgrid">${tilesHTML(D.table)}</div></div>`;
  m.style.display='grid';$('#mx').onclick=closeMod;m.onclick=e=>{if(e.target===m)closeMod()};
  m.querySelectorAll('[data-tn]').forEach(t=>t.onclick=()=>{const n=t.dataset.tn;
   if(tblOrders(n).length&&!confirm(n+' already has an unpaid order. Add another order to this table?'))return;
@@ -437,12 +485,12 @@ function vBuy0(){
  document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{PD.lines.splice(+b.dataset.rl,1);vBuy()});
  $('#bsv').onclick=()=>{if(!PD.sup)return toast('Select a supplier');if(!PD.lines.length)return toast('Add at least one item');
   const sp=D.suppliers.find(s=>s.id==PD.sup),total=PD.lines.reduce((a,l)=>a+l.qty*l.cost,0),paid=Math.min(Math.max(+PD.paid||0,0),total),no=D.pseq++;
-  D.purchases.unshift({no,date:new Date(PD.date+'T12:00:00').toISOString(),sup:sp.id,supName:sp.name,note:PD.note,items:PD.lines.map(l=>({...l})),total,paid});
+  D.purchases.unshift({no,date:new Date(PD.date+'T12:00:00').toISOString(),sup:sp.id,supName:sp.name,note:PD.note,items:PD.lines.map(l=>({...l})),total,paid,pays:paid?[{date:new Date().toISOString(),amount:paid}]:[]});
   PD.lines.forEach(l=>{const p=D.products.find(x=>x.id===l.id);if(p){p.stock+=l.qty;p.cost=l.cost;move(p.id,p.name,'Purchase',l.qty,'PO-'+no,sp.name)}});
   PD={sup:'',note:'',date:'',pid:'',qty:'',cost:'',paid:'',lines:[]};save();vBuy();toast('PO-'+no+' saved and stock updated')};
  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const p=D.purchases.find(x=>x.no===+b.dataset.pay),due=p.total-p.paid;
   const a=parseFloat(prompt(`Payment to ${p.supName} for PO-${p.no}\nBalance due: ${due}\nAmount paid now:`,due));
-  if(!(a>0)||a>due)return toast('Enter an amount up to the balance due');p.paid+=a;save();vBuy()})}
+  if(!(a>0)||a>due)return toast('Enter an amount up to the balance due');payRecs(p).push({date:new Date().toISOString(),amount:a});p.paid+=a;save();vBuy()})}
 
 /* Purchasing page tabs: Purchases | Suppliers */
 let psub='buy';
@@ -451,25 +499,249 @@ function purTabs(on){$('#main').insertAdjacentHTML('afterbegin',`<div class="tab
 function vBuy(){psub='buy';vBuy0();purTabs('buy')}
 function vSup(){psub='sup';vSup0();purTabs('sup')}
 
-/* ================= Sales report ================= */
-function inRange(s){const sd=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),days=(sd(new Date())-sd(new Date(s.date)))/864e5;
- return range==='all'||(range==='today'&&days===0)||(range==='yest'&&days===1)||(range==='7'&&days<7)||(range==='30'&&days<30)}
-const sumBy=(L,fn)=>{const m={};L.forEach(s=>fn(s).forEach(([k,v])=>m[k]=(m[k]||0)+v));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+/* ================= Finance ================= */
+let frange='today',fsub='ov';
+const FR=[['today','Today'],['yest','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['month','This month'],['all','All time']];
+const EXC=['Rent','Salaries','Electricity','Gas','Water','Internet','Maintenance','Transport','Marketing','Packaging','Other'];
+const dayStart=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
+function inFR(iso){const d=new Date(iso),n=new Date(),days=Math.round((dayStart(n)-dayStart(d))/864e5);
+ return frange==='all'||(frange==='today'&&days===0)||(frange==='yest'&&days===1)||(frange==='7'&&days>=0&&days<7)||(frange==='30'&&days>=0&&days<30)||(frange==='month'&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear())}
+const payRecs=p=>p.pays||(p.pays=p.paid?[{date:p.date,amount:p.paid}]:[]);
+const sumA=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const cogsOf=s=>sumA(s.items,i=>(i.cost!=null?i.cost:((D.products.find(p=>p.id===i.id)||{}).cost||0))*i.qty);
+const dkey=iso=>new Date(iso).toLocaleDateString('en-CA');
+function finCalc(inR){inR=inR||inFR;
+ const S=D.sales.filter(s=>inR(s.date)),X=D.exps.filter(e=>inR(e.date)),EX=X.filter(e=>e.type==='Expense'),IN=X.filter(e=>e.type==='Income'),
+ pays=[];D.purchases.forEach(p=>payRecs(p).forEach(r=>{if(inR(r.date))pays.push(r)}));
+ const sales=sumA(S,s=>s.sub-(s.disc||0)),cogs=sumA(S,cogsOf),chg=sumA(S,s=>(s.svc||0)+(s.fee||0)),tax=sumA(S,s=>s.tax||0),recv=sumA(S,s=>s.total),
+ exp=sumA(EX,e=>e.amount),oth=sumA(IN,e=>e.amount),paidSup=sumA(pays,r=>r.amount),gross=sales-cogs,net=gross+chg+oth-exp,acct={};
+ PM.forEach(m=>{const inn=sumA(S.filter(s=>(s.pay||'Cash')===m),s=>s.total)+sumA(IN.filter(e=>e.method===m),e=>e.amount),
+  out=sumA(EX.filter(e=>e.method===m),e=>e.amount)+(m==='Cash'?paidSup:0);acct[m]={inn,out,net:inn-out}});
+ const days={},g=k=>days[k]=days[k]||{recv:0,gp:0,chg:0,oth:0,exp:0};
+ S.forEach(s=>{const x=g(dkey(s.date));x.recv+=s.total;x.gp+=s.sub-(s.disc||0)-cogsOf(s);x.chg+=(s.svc||0)+(s.fee||0)});
+ IN.forEach(e=>{g(dkey(e.date)).oth+=e.amount});EX.forEach(e=>{g(dkey(e.date)).exp+=e.amount});
+ const cats={};EX.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+e.amount);
+ return{S,X,sales,cogs,gross,chg,tax,recv,exp,oth,paidSup,net,acct,days,cats,due:D.purchases.reduce((a,p)=>a+(p.total-p.paid),0)}}
+function vFin(){
+ $('#main').innerHTML=`<div class="bar" style="justify-content:space-between"><div class="tabs" style="max-width:380px;margin:0;flex:1"><div class="tab ${fsub==='ov'?'on':''}" data-fs="ov">Overview</div><div class="tab ${fsub==='ex'?'on':''}" data-fs="ex">Expenses &amp; Income</div></div>
+ <select id="fr" style="width:170px">${FR.map(([v,l])=>`<option value="${v}" ${frange===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="fb"></div>`;
+ document.querySelectorAll('[data-fs]').forEach(t=>t.onclick=()=>{fsub=t.dataset.fs;vFin()});
+ $('#fr').onchange=e=>{frange=e.target.value;vFin()};
+ (fsub==='ov'?fOv:fEx)(finCalc())}
+function fOv(F){
+ const row=(l,v,o={})=>`<tr><td style="${o.b?'font-weight:700':''}">${l}</td><td style="text-align:right;${o.b?'font-weight:700':''};color:${o.c||'inherit'}">${o.n?'- ':''}${money(v)}</td></tr>`,
+ dl=Object.keys(F.days).sort().reverse().slice(0,31);
+ $('#fb').innerHTML=`<div class="stats"><div class="stat"><small>Total sales received</small><div>${money(F.recv)}</div></div><div class="stat"><small>Gross profit</small><div>${money(F.gross)}</div></div>
+ <div class="stat"><small>Expenses</small><div>${money(F.exp)}</div></div><div class="stat"><small>Net profit</small><div style="color:${F.net<0?'var(--bad)':'var(--ok)'}">${money(F.net)}</div></div>
+ <div class="stat"><small>Cash balance (period)</small><div>${money(F.acct.Cash.net)}</div></div><div class="stat"><small>Supplier dues (total)</small><div style="color:${F.due>0?'var(--bad)':'var(--cu2)'}">${money(F.due)}</div></div></div>
+ <div class="two"><div class="panel"><h3>Profit &amp; Loss</h3><table>${row('Sales (after discounts)',F.sales)}${row('Cost of goods sold',F.cogs,{n:1})}${row('Gross profit',F.gross,{b:1})}${row('Service &amp; delivery charges',F.chg)}${row('Other income',F.oth)}${row('Expenses',F.exp,{n:1})}${row('Net profit',F.net,{b:1,c:F.net<0?'var(--bad)':'var(--ok)'})}</table>
+ <p class="hint" style="margin-top:8px">${money(F.tax)} tax collected is not counted in profit. Profit is accurate only when item cost prices are set (Inventory → Cost / Level).</p></div>
+ <div class="panel"><h3>Accounts</h3><table><tr><th>Account</th><th style="text-align:right">Money in</th><th style="text-align:right">Money out</th><th style="text-align:right">Balance</th></tr>
+ ${PM.map(m=>{const a=F.acct[m];return `<tr><td>${m}</td><td style="text-align:right">${money(a.inn)}</td><td style="text-align:right">${money(a.out)}</td><td style="text-align:right"><b>${money(a.net)}</b></td></tr>`}).join('')}</table>
+ <p class="hint" style="margin-top:8px">Money in = sales + other income. Money out = expenses${F.paidSup?' + '+money(F.paidSup)+' paid to suppliers (counted as cash)':''}.</p></div>
+ <div class="panel"><h3>Expenses by category</h3><table>${Object.entries(F.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td class="hint">No expenses in this period.</td></tr>'}</table></div>
+ <div class="panel"><h3>Supplier dues</h3><table>${D.suppliers.map(s=>({n:s.name,d:supTot(s).due})).filter(x=>x.d>0).map(x=>`<tr><td>${x.n}</td><td style="text-align:right;color:var(--bad)">${money(x.d)}</td></tr>`).join('')||'<tr><td class="hint">No pending supplier payments.</td></tr>'}</table>
+ <p class="hint" style="margin-top:8px">Record payments in Purchasing → Purchase History → Pay.</p></div></div>
+ <div class="panel"><h3>Daily summary</h3><table><tr><th>Date</th><th style="text-align:right">Sales received</th><th style="text-align:right">Gross profit</th><th style="text-align:right">Expenses</th><th style="text-align:right">Net profit</th></tr>
+ ${dl.map(k=>{const x=F.days[k],n=x.gp+x.chg+x.oth-x.exp;return `<tr><td>${new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}</td><td style="text-align:right">${money(x.recv)}</td><td style="text-align:right">${money(x.gp)}</td><td style="text-align:right">${money(x.exp)}</td><td style="text-align:right;color:${n<0?'var(--bad)':'var(--ok)'}"><b>${money(n)}</b></td></tr>`}).join('')||'<tr><td colspan=5 class="hint">No activity in this period.</td></tr>'}</table></div>`}
+function fEx(F){
+ const L=F.X.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $('#fb').innerHTML=`<div class="panel"><h3>Add Expense or Other Income</h3><div class="form">
+ <div><label>Type</label><select id="xt"><option value="Expense">Expense (money out)</option><option value="Income">Other income (money in)</option></select></div>
+ <div><label>Category</label><input id="xc" list="xl" placeholder="e.g. Rent, Salaries"><datalist id="xl">${EXC.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+ <div><label>Amount</label><input id="xa" type="number" min="0"></div>
+ <div><label>Paid / received by</label><select id="xm">${PM.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label>Date</label><input id="xd" type="date" value="${new Date().toLocaleDateString('en-CA')}"></div>
+ <div><label>Note (optional)</label><input id="xn"></div></div><button class="btn pri" id="xs">Save Entry</button></div>
+ <div class="panel"><h3>Entries <span class="hint">· expenses ${money(F.exp)} · other income ${money(F.oth)}</span></h3><table><tr><th>Date</th><th>Type</th><th>Category</th><th>By</th><th>Note</th><th style="text-align:right">Amount</th><th></th></tr>
+ ${L.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString('en-GB')}</td><td>${e.type==='Income'?badge('Income','var(--ok)'):badge('Expense','var(--bad)')}</td><td>${e.cat}</td><td>${e.method}</td><td>${esc(e.note||'')}</td><td style="text-align:right;color:${e.type==='Income'?'var(--ok)':'var(--bad)'}">${e.type==='Income'?'+':'-'} ${money(e.amount)}</td><td style="text-align:right"><button class="btn bad" data-xd="${e.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=7 class="hint">No entries in this period.</td></tr>'}</table></div>`;
+ $('#xs').onclick=()=>{const a=+$('#xa').value;if(!(a>0))return toast('Enter an amount');
+  D.exps.unshift({id:Date.now(),type:$('#xt').value,cat:$('#xc').value.trim()||'General',amount:a,method:$('#xm').value,date:new Date(($('#xd').value||new Date().toLocaleDateString('en-CA'))+'T12:00:00').toISOString(),note:$('#xn').value.trim()});
+  save();vFin();toast('Entry saved')};
+ document.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this entry?'))return;D.exps=D.exps.filter(e=>e.id!==+b.dataset.xd);save();vFin()})}
+
+/* ================= Sales report (calendar range, PDF export) ================= */
+const escH=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd=d=>d.toLocaleDateString('en-CA');
+const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+let rp='today',rf='',rt='';
+function setPreset(p){rp=p;const n=new Date(),t=ymd(n),back=k=>{const d=new Date(n);d.setDate(d.getDate()-k);return ymd(d)};
+ if(p==='today'){rf=rt=t}else if(p==='yest'){rf=rt=back(1)}else if(p==='7'){rf=back(6);rt=t}else if(p==='30'){rf=back(29);rt=t}
+ else if(p==='month'){rf=t.slice(0,8)+'01';rt=t}else{rf=rt=''}}
+setPreset('today');
+const inRange=s=>{const k=ymd(new Date(s.date));return(!rf||k>=rf)&&(!rt||k<=rt)};
+const rangeText=()=>rf||rt?(rf===rt?fmtD(rf):(rf?fmtD(rf):'Beginning')+' to '+(rt?fmtD(rt):'Today')):'All time';
+function repData(){
+ const L=D.sales.filter(inRange).sort((a,b)=>a.date.localeCompare(b.date)),
+ catOf=i=>i.cat||(D.products.find(p=>p.id===i.id)||{}).cat||'Other',
+ tot=sumA(L,s=>s.total),
+ prof=sumA(L,s=>sumA(s.items,i=>(i.price-(i.cost!=null?i.cost:((D.products.find(p=>p.id===i.id)||{}).cost||0)))*i.qty)-(s.disc||0)),
+ grp=f=>{const m={};L.forEach(s=>f(s).forEach(([k,amt,cnt])=>{const e=m[k]=m[k]||{n:k,amt:0,cnt:0};e.amt+=amt;e.cnt+=cnt}));return Object.values(m).sort((a,b)=>b.amt-a.amt)},
+ im={};L.forEach(s=>s.items.forEach(i=>{const c=catOf(i),k=c+'|'+i.name,e=im[k]=im[k]||{name:i.name,cat:c,qty:0,amt:0};e.qty+=i.qty;e.amt+=i.price*i.qty}));
+ const dm={};L.forEach(s=>{const k=ymd(new Date(s.date)),e=dm[k]=dm[k]||{k,n:0,tot:0,disc:0,svc:0,fee:0};e.n++;e.tot+=s.total;e.disc+=s.disc||0;e.svc+=s.svc||0;e.fee+=s.fee||0});
+ return{L,count:L.length,tot,avg:L.length?tot/L.length:0,prof,svc:sumA(L,s=>s.svc||0),fee:sumA(L,s=>s.fee||0),disc:sumA(L,s=>s.disc||0),
+  byPay:grp(s=>[[s.pay||'Cash',s.total,1]]),byOT:grp(s=>[[s.ot||'-',s.total,1]]),byCat:grp(s=>s.items.map(i=>[catOf(i),i.price*i.qty,i.qty])),
+  items:Object.values(im).sort((a,b)=>b.qty-a.qty),days:Object.values(dm).sort((a,b)=>a.k.localeCompare(b.k))}}
 function vRep(){
- const L=D.sales.filter(inRange),tot=L.reduce((a,s)=>a+s.total,0),
- prof=L.reduce((a,s)=>a+s.items.reduce((b,i)=>b+(i.price-(i.cost??((D.products.find(p=>p.id===i.id)||{}).cost||0)))*i.qty,0)-(s.disc||0),0),catOf=i=>i.cat||(D.products.find(p=>p.id===i.id)||{}).cat||'Other';
- const tbl=(h,r)=>`<div class="panel"><h3>${h}</h3><table>${r.map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td class="hint">No data</td></tr>'}</table></div>`;
- $('#main').innerHTML=`<div class="bar"><select id="rg" style="width:200px">${[['today','Today'],['yest','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(([v,l])=>`<option value="${v}" ${range===v?'selected':''}>${l}</option>`).join('')}</select></div>
- <div class="stats"><div class="stat"><small>Total sales</small><div>${money(tot)}</div></div><div class="stat"><small>Orders</small><div>${L.length}</div></div><div class="stat"><small>Average order</small><div>${money(L.length?tot/L.length:0)}</div></div><div class="stat"><small>Gross profit (price − cost)</small><div>${money(prof)}</div></div><div class="stat"><small>Service charges</small><div>${money(L.reduce((a,s)=>a+(s.svc||0),0))}</div></div><div class="stat"><small>Delivery charges</small><div>${money(L.reduce((a,s)=>a+(s.fee||0),0))}</div></div><div class="stat"><small>Discounts given</small><div>${money(L.reduce((a,s)=>a+(s.disc||0),0))}</div></div></div>
- <div class="two">${tbl('By payment type',sumBy(L,s=>[[s.pay||'Cash',s.total]]))}${tbl('By order type',sumBy(L,s=>[[s.ot||'-',s.total]]))}${tbl('By category',sumBy(L,s=>s.items.map(i=>[catOf(i),i.price*i.qty])))}${tbl('Top items',sumBy(L,s=>s.items.map(i=>[i.name,i.price*i.qty])).slice(0,10))}</div>
- <div class="panel"><h3>Orders</h3><table><tr><th>#</th><th>Date</th><th>Order type</th><th>Payment</th><th>Total</th><th></th></tr>${L.slice(0,200).map(s=>`<tr><td>${s.no}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.ot||'-'}${s.extra?'<br><small class="hint">'+s.extra+'</small>':''}</td><td>${s.pay}</td><td>${money(s.total)}${s.fee?'<br><small class="hint">incl. delivery '+money(s.fee)+'</small>':''}${s.svc?'<br><small class="hint">incl. service '+money(s.svc)+'</small>':''}</td><td style="text-align:right"><button class="btn" data-r="${s.no}">Reprint</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No orders in this period.</td></tr>'}</table></div>`;
- $('#rg').onchange=e=>{range=e.target.value;vRep()};
- document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>printReceipt(D.sales.find(s=>s.no===+b.dataset.r)))}
+ const R=repData(),pre=[['today','Today'],['yest','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['month','This month'],['all','All time']],
+ tbl=(h,r)=>`<div class="panel"><h3>${h}</h3><table>${r.map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td class="hint">No data</td></tr>'}</table></div>`;
+ $('#main').innerHTML=`<div class="panel" style="padding:14px"><div class="bar">${pre.map(([v,l])=>`<span class="chip ${rp===v?'on':''}" data-rp="${v}">${l}</span>`).join('')}</div>
+ <div class="bar" style="margin:0;align-items:flex-end"><div><label class="hint" style="display:block;margin-bottom:3px">From date</label><input type="date" id="rf" value="${rf}" style="width:160px"></div>
+ <div><label class="hint" style="display:block;margin-bottom:3px">To date</label><input type="date" id="rt" value="${rt}" style="width:160px"></div>
+ <span class="hint" style="padding-bottom:10px">Showing: <b>${rangeText()}</b></span><span class="sp"></span>
+ <button class="btn" id="xk">Export Item (Kitchen) Report</button><button class="btn pri" id="xp">Export PDF</button></div></div>
+ <div class="stats"><div class="stat"><small>Total sales</small><div>${money(R.tot)}</div></div><div class="stat"><small>Orders</small><div>${R.count}</div></div><div class="stat"><small>Average order</small><div>${money(R.avg)}</div></div><div class="stat"><small>Gross profit (price − cost)</small><div>${money(R.prof)}</div></div><div class="stat"><small>Service charges</small><div>${money(R.svc)}</div></div><div class="stat"><small>Delivery charges</small><div>${money(R.fee)}</div></div><div class="stat"><small>Discounts given</small><div>${money(R.disc)}</div></div></div>
+ <div class="two">${tbl('By payment type',R.byPay.map(x=>[x.n,x.amt]))}${tbl('By order type',R.byOT.map(x=>[x.n,x.amt]))}${tbl('By category',R.byCat.map(x=>[x.n,x.amt]))}${tbl('Top items',R.items.slice(0,10).map(x=>[x.name+' × '+x.qty,x.amt]))}</div>
+ <div class="panel"><h3>Orders</h3><table><tr><th>#</th><th>Date &amp; time</th><th>Order type</th><th>Payment</th><th>Total</th><th></th></tr>${R.L.slice().reverse().slice(0,300).map(s=>`<tr><td>${s.no}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.ot||'-'}${s.extra?'<br><small class="hint">'+escH(s.extra)+'</small>':''}</td><td>${s.pay}</td><td>${money(s.total)}${s.fee?'<br><small class="hint">incl. delivery '+money(s.fee)+'</small>':''}${s.svc?'<br><small class="hint">incl. service '+money(s.svc)+'</small>':''}</td><td style="text-align:right"><button class="btn" data-r="${s.id}">Reprint</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No orders in this period.</td></tr>'}</table></div>`;
+ document.querySelectorAll('[data-rp]').forEach(c=>c.onclick=()=>{setPreset(c.dataset.rp);vRep()});
+ const dch=()=>{rp='custom';rf=$('#rf').value;rt=$('#rt').value;if(rf&&rt&&rf>rt){const x=rf;rf=rt;rt=x}vRep()};
+ $('#rf').onchange=dch;$('#rt').onchange=dch;$('#xp').onclick=exportSales;$('#xk').onclick=exportItems;
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>printReceipt(D.sales.find(s=>s.id===b.dataset.r)))}
+
+/* ---- minimal PDF writer (no libraries, works offline) ---- */
+function PDFDoc(){
+ const PW=595.28,PH=841.89,M=36,pages=[],
+ WID=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],
+ clean=s=>String(s==null?'':s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u00d7/g,'x').replace(/[^\x20-\x7e]/g,'?'),
+ pe=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'),
+ tw=(s,sz,b)=>{let w=0;for(let i=0;i<s.length;i++)w+=WID[s.charCodeAt(i)-32]||556;return w*sz/1000*(b?1.05:1)},
+ rgb=a=>a.map(n=>(n/255).toFixed(3)).join(' ');
+ let c='',y=M;
+ const d={PW,PH,M,
+  gy:()=>y,sy:v=>{y=v},
+  text(s,x,yy,o={}){s=clean(s);const sz=o.size||9,w=tw(s,sz,o.bold);if(o.align==='right')x-=w;else if(o.align==='center')x-=w/2;
+   c+=`BT /${o.bold?'F2':'F1'} ${sz} Tf ${rgb(o.color||[25,20,15])} rg ${x.toFixed(2)} ${(PH-yy).toFixed(2)} Td (${pe(s)}) Tj ET\n`},
+  rect(x,yy,w,h,fill,stroke){if(fill)c+=`${rgb(fill)} rg ${x.toFixed(2)} ${(PH-yy-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f\n`;
+   if(stroke)c+=`${rgb(stroke)} RG 0.5 w ${x.toFixed(2)} ${(PH-yy-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S\n`},
+  line(x1,y1,x2,y2,col,wd){c+=`${rgb(col||[200,195,188])} RG ${wd||.5} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S\n`},
+  fit(s,w,sz,b){s=clean(s);if(tw(s,sz,b)<=w)return s;while(s.length>1&&tw(s+'..',sz,b)>w)s=s.slice(0,-1);return s+'..'},
+  page(){pages.push(c);c='';y=M},
+  need(h){if(y+h>PH-M-14)d.page()},
+  head(title,sub){const sh=D.set;d.text(sh.shop||'',M,y+14,{size:17,bold:1});y+=20;
+   const l=[sh.addr,sh.phone,sh.taxNo?(sh.taxName||'Tax')+' No: '+sh.taxNo:''].filter(Boolean).join('   |   ');if(l){d.text(l,M,y+8,{size:8,color:[110,100,90]});y+=13}
+   y+=4;d.rect(M,y,PW-2*M,26,[196,101,31]);d.text(title,M+10,y+17.5,{size:12.5,bold:1,color:[255,255,255]});
+   d.text(sub,PW-M-10,y+17,{size:9.5,align:'right',color:[255,255,255]});y+=26;
+   d.text('Generated: '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),M,y+13,{size:8,color:[120,110,100]});y+=22},
+  top(sub){d.text(D.set.shop||'',M,y+9,{size:10,bold:1});d.text(sub,PW-M,y+9,{size:8.5,align:'right',color:[110,100,90]});y+=14;d.line(M,y,PW-M,y,[196,101,31],1);y+=16},
+  h(t,sz){d.need(34);d.text(t,M,y+11,{size:sz||11,bold:1,color:[176,85,15]});y+=19},
+  cards(list){const n=4,g=10,w=(PW-2*M-g*(n-1))/n,h=42;
+   for(let i=0;i<list.length;i++){const col=i%n,row=Math.floor(i/n);if(!col)d.need(h+8);const x=M+col*(w+g);
+    d.rect(x,y,w,h,[250,246,241],[225,218,208]);d.text(list[i][0],x+8,y+14,{size:7.5,color:[120,110,100]});d.text(String(list[i][1]),x+8,y+32,{size:13,bold:1,color:[176,85,15]});
+    if(col===n-1||i===list.length-1)y+=h+g}y+=4},
+  table(cols,rows,o={}){const rh=o.rh||15,sz=o.size||8.5,tot=cols.reduce((a,k)=>a+k.w,0);
+   const head=()=>{d.rect(M,y,tot,rh+2,[240,234,226]);let x=M;cols.forEach(k=>{d.text(d.fit(k.h,k.w-8,sz,1),k.a==='r'?x+k.w-4:x+4,y+rh-3,{size:sz,bold:1,color:[90,80,70],align:k.a==='r'?'right':'left'});x+=k.w});y+=rh+2};
+   d.need(rh*3);head();
+   rows.forEach(r=>{if(y+rh>PH-M-14){d.page();head()}let x=M;
+    cols.forEach((k,i)=>{d.text(d.fit(r[i],k.w-8,sz,r.bold),k.a==='r'?x+k.w-4:x+4,y+rh-4,{size:sz,bold:r.bold});x+=k.w});
+    d.line(M,y+rh,M+tot,y+rh,[228,222,214],.4);y+=rh});y+=10},
+  build(left){pages.push(c);const n=pages.length,objs=['','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+   pages.forEach((p,i)=>{const r='Page '+(i+1)+' of '+n,ft=`BT /F1 8 Tf 0.5 0.5 0.5 rg ${M} 22 Td (${pe(clean(left))}) Tj ET\nBT /F1 8 Tf 0.5 0.5 0.5 rg ${(PW-M-tw(r,8)).toFixed(2)} 22 Td (${r}) Tj ET\n`,s=p+ft,ci=objs.length;
+    objs.push(`<< /Length ${s.length} >>\nstream\n${s}endstream`);objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ci+1} 0 R >>`);kids.push(ci+2)});
+   objs[0]='<< /Type /Catalog /Pages 2 0 R >>';objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`;
+   let out='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;return out},
+  save(name,left){const s=d.build(left),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+ return d}
+const pdfName=p=>p+'_'+(rf||'start')+(rf===rt?'':'_to_'+(rt||'today'))+'.pdf';
+function exportSales(){const R=repData();if(!R.count)return toast('No sales in this period');
+ const p=PDFDoc(),m=money,sh=x=>R.tot?(x/R.tot*100).toFixed(1)+'%':'-';
+ p.head('Sales Report',rangeText());
+ p.cards([['Total sales',m(R.tot)],['Orders',R.count],['Average order',m(R.avg)],['Gross profit (price - cost)',m(R.prof)],['Service charges',m(R.svc)],['Delivery charges',m(R.fee)],['Discounts given',m(R.disc)]]);
+ const sec=(t,rows)=>{p.h(t);p.table([{h:t.replace('By ','').replace(/^./,c=>c.toUpperCase()),w:235},{h:'Orders / Qty',w:90,a:'r'},{h:'Amount',w:120,a:'r'},{h:'Share',w:78,a:'r'}],rows.map(x=>[x.n,x.cnt,m(x.amt),sh(x.amt)]))};
+ sec('By payment type',R.byPay);sec('By order type',R.byOT);sec('By category',R.byCat);
+ p.h('Top items');p.table([{h:'Item',w:215},{h:'Category',w:110},{h:'Qty',w:60,a:'r'},{h:'Amount',w:138,a:'r'}],R.items.slice(0,15).map(i=>[i.name,i.cat,i.qty,m(i.amt)]));
+ if(R.days.length>1){p.h('Daily sales');p.table([{h:'Date',w:130},{h:'Orders',w:55,a:'r'},{h:'Total sales',w:100,a:'r'},{h:'Discounts',w:80,a:'r'},{h:'Service',w:80,a:'r'},{h:'Delivery',w:78,a:'r'}],R.days.map(x=>[fmtD(x.k),x.n,m(x.tot),m(x.disc),m(x.svc),m(x.fee)]))}
+ p.h('Orders');p.table([{h:'#',w:36},{h:'Date & time',w:118},{h:'Order type',w:68},{h:'Details',w:151},{h:'Payment',w:55},{h:'Total',w:95,a:'r'}],
+  R.L.map(s=>[s.no,new Date(s.date).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),s.ot||'-',s.extra||'',s.pay||'',m(s.total)]),{size:8,rh:14});
+ p.save(pdfName('Sales-Report'),(D.set.shop||'')+' - Sales Report - '+rangeText());toast('PDF downloaded')}
+function exportItems(){const R=repData();if(!R.count)return toast('No sales in this period');
+ const p=PDFDoc(),m=money,cats={};R.items.forEach(i=>{(cats[i.cat]=cats[i.cat]||[]).push(i)});
+ const names=Object.keys(cats).sort((a,b)=>sumA(cats[b],i=>i.amt)-sumA(cats[a],i=>i.amt));
+ p.head('Item Sales Report (Kitchen)',rangeText());
+ p.h('Summary by category');
+ p.table([{h:'Category',w:235},{h:'Items',w:70,a:'r'},{h:'Qty sold',w:90,a:'r'},{h:'Amount',w:128,a:'r'}],
+  [...names.map(n=>[n,cats[n].length,sumA(cats[n],i=>i.qty),m(sumA(cats[n],i=>i.amt))]),Object.assign(['Total',R.items.length,sumA(R.items,i=>i.qty),m(sumA(R.items,i=>i.amt))],{bold:1})]);
+ names.forEach(n=>{p.page();p.top('Item Sales Report - '+rangeText());p.h('Category: '+n,14);
+  const L=cats[n];p.table([{h:'#',w:32},{h:'Item',w:231},{h:'Qty sold',w:70,a:'r'},{h:'Avg. price',w:90,a:'r'},{h:'Amount',w:100,a:'r'}],
+   [...L.map((i,k)=>[k+1,i.name,i.qty,m(i.amt/i.qty),m(i.amt)]),Object.assign(['','Total',sumA(L,i=>i.qty),'',m(sumA(L,i=>i.amt))],{bold:1})],{rh:17,size:9.5})});
+ p.save(pdfName('Item-Report'),(D.set.shop||'')+' - Item Sales Report - '+rangeText());toast('Item report downloaded')}
+
+/* ================= Day closing ================= */
+let CF={at:'',open:'',counted:'',taken:'',note:'',print:true};
+const nowLocal=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+function closeCalc(){const last=D.closings[0]||null,to=new Date(Math.min(new Date(CF.at||nowLocal()).getTime()+59999,Date.now())),from=last?new Date(last.to):null,
+ F=finCalc(iso=>{const x=new Date(iso);return(!from||x>from)&&x<=to}),S=F.S,by=k=>sumA(S.filter(s=>(s.pay||'Cash')===k),s=>s.total),
+ open=CF.open===''?(last?last.kept:0):(+CF.open||0),othCash=sumA(F.X.filter(e=>e.type==='Income'&&e.method==='Cash'),e=>e.amount),nos=S.map(s=>s.no);
+ return{last,to,from,F,orders:S.length,sales:sumA(S,s=>s.total),disc:sumA(S,s=>s.disc||0),tax:sumA(S,s=>s.tax||0),svc:sumA(S,s=>s.svc||0),fee:sumA(S,s=>s.fee||0),
+  pay:{Cash:by('Cash'),Card:by('Card'),Online:by('Online')},open,othCash,out:F.acct.Cash.out,expected:open+F.acct.Cash.net,first:nos.length?Math.min(...nos):0,lastNo:nos.length?Math.max(...nos):0}}
+function closeSummary(){const C=closeCalc(),r=(l,v,b)=>`<tr><td${b?' style="font-weight:700"':''}>${l}</td><td style="text-align:right${b?';font-weight:700':''}">${v}</td></tr>`,
+ cnt=CF.counted===''?null:+CF.counted,diff=cnt==null?null:cnt-C.expected,kept=(cnt==null?C.expected:cnt)-(+CF.taken||0);
+ $('#cs').innerHTML=`<p class="hint" style="margin-bottom:8px">Period: <b>${C.last?fmtDT(C.last.to):'Beginning'}</b> to <b>${isNaN(C.to)?'-':fmtDT(C.to)}</b></p><table>
+ ${r('Orders',C.orders+(C.orders?' (#'+C.first+' to #'+C.lastNo+')':''))}${r('Total sales',money(C.sales),1)}${r('Cash sales',money(C.pay.Cash))}${r('Card sales',money(C.pay.Card))}${r('Online sales',money(C.pay.Online))}
+ ${r('Discounts / Service / Delivery',money(C.disc)+' / '+money(C.svc)+' / '+money(C.fee))}${r('Opening cash',money(C.open))}${r('Other cash income',money(C.othCash))}${r('Cash paid out (expenses &amp; suppliers)','- '+money(C.out))}${r('Expected cash in drawer',money(C.expected),1)}
+ ${cnt==null?'':r('Counted cash',money(cnt))+r('Difference',`<span style="color:${diff<0?'var(--bad)':'var(--ok)'}">${diff>0?'+':''}${money(diff)}</span>`,1)}${r('Cash kept for next day',money(kept))}</table>`}
+function vClose(){const last=D.closings[0]||null;if(!CF.at)CF.at=nowLocal();
+ $('#main').innerHTML=`<div class="two"><div class="panel"><h3>Close the Day</h3>
+ <p class="hint" style="margin-bottom:12px">${last?'Last closing: <b>'+fmtDT(last.to)+'</b> (Closing #'+last.no+')':'No closing yet. The first closing includes all orders so far.'}</p>
+ <div class="form"><div style="grid-column:1/-1"><label>Closing date &amp; time</label><input type="datetime-local" id="ca" value="${CF.at}" max="${nowLocal()}"></div>
+ <div><label>Opening cash ${last?'(from last closing)':''}</label><input type="number" id="co" min="0" value="${CF.open}" placeholder="${last?last.kept:0}"></div>
+ <div><label>Counted cash in drawer</label><input type="number" id="cc" min="0" value="${CF.counted}" placeholder="Optional"></div>
+ <div><label>Cash taken out (to owner / bank)</label><input type="number" id="ct" min="0" value="${CF.taken}" placeholder="0"></div>
+ <div><label>Note (optional)</label><input id="cn2" value="${esc(CF.note)}"></div></div>
+ <div class="bar" style="margin:0 0 12px"><label class="hint"><input type="checkbox" id="cp" ${CF.print?'checked':''} style="width:auto;vertical-align:middle"> Print closing slip</label></div>
+ <button class="btn pri" id="cl">Close Day</button>
+ <p class="hint" style="margin-top:8px">After closing, order numbers start again from #1 (unpaid hold orders stay open). Orders after the closing time go to the next period.</p></div>
+ <div class="panel"><h3>Closing Summary</h3><div id="cs"></div></div></div>
+ <div class="panel"><h3>Closing History</h3><table><tr><th>#</th><th>Closed up to</th><th>Orders</th><th style="text-align:right">Sales</th><th style="text-align:right">Expected cash</th><th style="text-align:right">Counted</th><th style="text-align:right">Difference</th><th></th></tr>
+ ${D.closings.map(r=>`<tr><td>${r.no}</td><td>${fmtDT(r.to)}</td><td>${r.orders}${r.orders?' <small class="hint">(#'+r.first+'-#'+r.lastNo+')</small>':''}</td><td style="text-align:right">${money(r.sales)}</td><td style="text-align:right">${money(r.expected)}</td><td style="text-align:right">${money(r.counted)}</td><td style="text-align:right;color:${r.diff<0?'var(--bad)':'var(--ok)'}">${r.diff>0?'+':''}${money(r.diff)}</td><td style="text-align:right"><button class="btn" data-cp="${r.id}">Print</button></td></tr>`).join('')||'<tr><td colspan=8 class="hint">No closings yet.</td></tr>'}</table></div>`;
+ const bind=(id,k)=>{$('#'+id).oninput=e=>{CF[k]=e.target.value;closeSummary()}};
+ bind('ca','at');bind('co','open');bind('cc','counted');bind('ct','taken');$('#cn2').oninput=e=>{CF.note=e.target.value};$('#cp').onchange=e=>{CF.print=e.target.checked};
+ $('#cl').onclick=doClose;closeSummary();
+ document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>printClose(D.closings.find(r=>r.id===b.dataset.cp)))}
+async function doClose(){const C=closeCalc();
+ if(isNaN(C.to))return toast('Select the closing date and time');
+ if(C.from&&C.to<=C.from)return toast('Closing time must be after the last closing');
+ if(C.to>Date.now()+60000)return toast('Closing time cannot be in the future');
+ if(!confirm(`Close the day at ${fmtDT(C.to)}?\n\n${C.orders} orders, ${money(C.sales)} sales.${D.holds.length?'\n'+D.holds.length+' unpaid hold order(s) stay open.':''}\nOrder numbers will restart from #1.`))return;
+ const counted=CF.counted===''?C.expected:(+CF.counted||0),taken=+CF.taken||0,
+ rec={id:'c'+Date.now(),no:(D.closings[0]?D.closings[0].no:0)+1,from:C.from?C.from.toISOString():null,to:C.to.toISOString(),closedAt:new Date().toISOString(),
+  orders:C.orders,first:C.first,lastNo:C.lastNo,sales:C.sales,disc:C.disc,tax:C.tax,svc:C.svc,fee:C.fee,pay:C.pay,open:C.open,othCash:C.othCash,out:C.out,
+  expected:C.expected,counted,diff:counted-C.expected,taken,kept:counted-taken,note:CF.note};
+ D.closings.unshift(rec);
+ const after=[...D.sales,...D.holds].filter(o=>new Date(o.placed||o.date)>C.to).length;
+ if(!after)D.seq=1;
+ save();const pr=CF.print;CF={at:'',open:'',counted:'',taken:'',note:'',print:pr};vClose();
+ toast('Day closed. '+(after?'Numbering continues (orders exist after this time).':'Next order starts from #1.'));
+ if(pr)await printClose(rec)}
+function closeSlip(r,raw){const st=D.set,W=+st.width||32,E='\x1B',G='\x1D',line='-'.repeat(W)+'\n',m=n=>Number(n).toFixed(2),
+ pad=(a,b)=>{a=String(a);b=String(b);return a.slice(0,Math.max(1,W-b.length-1)).padEnd(W-b.length)+b+'\n'},
+ ctr=(t,b)=>raw?E+'a\x01'+(b?E+'E\x01':'')+t+(b?E+'E\x00':'')+E+'a\x00\n':' '.repeat(Math.max(0,(W-t.length)>>1))+t+'\n',
+ dt=x=>new Date(x).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ let o=raw?E+'@':'';o+=ctr(st.shop||'',1)+ctr('DAY CLOSING',1)+line+pad('Closing #',r.no)+pad('Closed up to',dt(r.to))+pad('Printed',dt(new Date()))+line;
+ o+=pad('Orders',r.orders+(r.orders?' (#'+r.first+'-#'+r.lastNo+')':''))+pad('Total sales',m(r.sales))+pad('  Cash',m(r.pay.Cash))+pad('  Card',m(r.pay.Card))+pad('  Online',m(r.pay.Online))+pad('Discounts',m(r.disc))+pad('Tax',m(r.tax))+pad('Service charges',m(r.svc))+pad('Delivery charges',m(r.fee))+line;
+ o+=pad('Opening cash',m(r.open))+pad('Cash sales',m(r.pay.Cash))+pad('Other cash income',m(r.othCash))+pad('Cash paid out','-'+m(r.out))+pad('Expected cash',m(r.expected))+pad('Counted cash',m(r.counted))+pad('Difference',(r.diff>0?'+':'')+m(r.diff))+pad('Cash taken out',m(r.taken))+pad('Cash kept',m(r.kept))+line;
+ if(r.note)o+=r.note+'\n'+line;
+ return o+(raw?'\n\n\n'+G+'V\x41\x03':'')}
+async function printClose(r){try{if(!D.set.printer)return toast('Select a printer in Settings first');await sendPrint(D.set.printer,closeSlip(r,true),1);toast('Closing slip printed')}catch(e){toast('Print failed: '+msg(e))}}
+
+/* ================= Item notes (printed on the KOT) ================= */
+const NOTES=['Not spicy','Less spicy','Extra spicy','No onion','No ice','Less sugar'];
+function itemNote(id){const it=D.cart.find(x=>x.id===id);if(!it)return;const m=$('#mod');
+ m.innerHTML=`<div class="mbox" style="max-width:420px"><h3 style="margin:0 0 4px">Note for ${escH(it.name)}</h3><p class="hint" style="margin-bottom:10px">This note is printed on the kitchen slip (KOT).</p>
+ <textarea id="nt" style="height:80px;font:14px Inter,system-ui,sans-serif" maxlength="120" placeholder="e.g. Not spicy, no onion">${escH(it.note||'')}</textarea>
+ <div class="bar" style="margin:10px 0">${NOTES.map(x=>`<span class="chip" data-nc="${x}">${x}</span>`).join('')}</div>
+ <div class="bar" style="margin:0"><button class="btn" id="nx">Cancel</button><button class="btn bad" id="nr">Remove</button><button class="btn pri" id="ns" style="flex:1">Save Note</button></div></div>`;
+ m.style.display='grid';m.onclick=e=>{if(e.target===m)closeMod()};
+ const t=$('#nt');t.focus();t.setSelectionRange(t.value.length,t.value.length);
+ document.querySelectorAll('[data-nc]').forEach(c=>c.onclick=()=>{const v=t.value.trim();t.value=(v?v.replace(/[,\s]+$/,'')+', ':'')+c.dataset.nc;t.focus()});
+ const done=v=>{it.note=v;save();closeMod();cartUI()};
+ $('#nx').onclick=closeMod;$('#nr').onclick=()=>done('');$('#ns').onclick=()=>done(t.value.trim().slice(0,120))}
 
 /* ================= Settings (hub, restaurant, printer) ================= */
 let sub='',onKChange=null;
 const NUMK=['tax','width','dcharge','svcVal','cs_copies','kot_copies'],
- BOOLK=['auto','block','cs_name','cs_addr','cs_phone','cs_tax','cs_server','cs_cust','cs_price','cs_big','kot_on','kot_info','kot_server','kot_time','kot_cat'];
+ BOOLK=['auto','block','cs_name','cs_addr','cs_phone','cs_tax','cs_server','cs_cust','cs_price','cs_big','cs_change','kot_on','kot_info','kot_server','kot_time','kot_cat','kot_notes'];
 const backBtn='<button class="btn" id="bk" style="margin-bottom:14px">← Settings</button>';
 function bindK(){document.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{let v=el.value;const k=el.dataset.k;
  if(NUMK.includes(k))v=+v;if(BOOLK.includes(k))v=v==='1';if(['printer','cert','key','kot_printer'].includes(k))v=v.trim();
@@ -654,7 +926,9 @@ function buildSlip(kind,s,raw){
   if(s.tax)o+=pad((st.taxName||'Tax')+' '+st.tax+'%',m(s.tax));
   if(s.svc)o+=pad(s.svcLbl||'Service Charge',m(s.svc));
   if(s.fee)o+=pad('Delivery Charges',m(s.fee));
-  o+=pad('TOTAL',m(s.total),st.cs_big?{bold:1,size:0x01}:{bold:1})+pad('Payment',s.pay||'')+line;
+  o+=pad('TOTAL',m(s.total),st.cs_big?{bold:1,size:0x01}:{bold:1})+pad('Payment',s.pay||'');
+  if(st.cs_change&&s.pay==='Cash'&&s.received>0)o+=pad('Cash received',m(s.received))+pad('Change',m(s.change||0));
+  o+=line;
   wrap(st.foot||'',W).forEach(x=>o+=ctr(x));
   return o+cut}
  const big=st.kot_size==='large',S=big?0x01:0;
@@ -668,7 +942,7 @@ function buildSlip(kind,s,raw){
  o+=line;
  const groups={};s.items.forEach(i=>{const g=st.kot_cat?(i.cat||'Other'):'';(groups[g]=groups[g]||[]).push(i)});
  Object.keys(groups).forEach(g=>{if(g)o+=left('** '+g+' **',{bold:1});
-  groups[g].forEach(i=>wrap(i.qty+' x '+i.name,W).forEach(y=>o+=left(y,{bold:1,size:S})))});
+  groups[g].forEach(i=>{wrap(i.qty+' x '+i.name,W).forEach(y=>o+=left(y,{bold:1,size:S}));if(st.kot_notes&&i.note)wrap('>> '+i.note,W).forEach(y=>o+=left(y,{bold:1}))})});
  o+=line+left('Total items: '+s.items.reduce((a,i)=>a+i.qty,0));
  return o+cut}
 const receipt=s=>buildSlip('bill',s,true);
@@ -685,8 +959,8 @@ async function printKOT(s,quiet){
   await sendPrint(pr,buildSlip('kot',s,true),D.set.kot_copies);if(!quiet)toast('KOT printed')
  }catch(e){console.error(e);toast('KOT print failed: '+msg(e))}}
 const sample=()=>{const now=new Date().toISOString(),st=D.set;return{no:'101',date:now,placed:now,ot:'Dine In',table:'Table 5',cname:'',caddr:'',server:{code:'101',name:'Ali'},
- items:[{id:0,name:'Zinger Burger',price:450,qty:2,cat:'Food'},{id:0,name:'Soft Drink',price:120,qty:2,cat:'Drinks'}],
- sub:1140,disc:0,tax:0,fee:0,svc:114,svcLbl:(st.svcName||'Service Charge')+' (10%)',total:1254,pay:'Cash'}};
+ items:[{id:0,name:'Zinger Burger',price:450,qty:2,cat:'Food',note:'Not spicy'},{id:0,name:'Soft Drink',price:120,qty:2,cat:'Drinks'}],
+ sub:1140,disc:0,tax:0,fee:0,svc:114,svcLbl:(st.svcName||'Service Charge')+' (10%)',total:1254,pay:'Cash',received:1500,change:246}};
 const yn=(k,l)=>`<div><label>${l}</label><select data-k="${k}"><option value="1" ${D.set[k]?'selected':''}>Yes</option><option value="0" ${!D.set[k]?'selected':''}>No</option></select></div>`;
 const txt=(k,l,ph)=>`<div><label>${l}</label><input data-k="${k}" value="${esc(D.set[k])}" placeholder="${ph||''}"></div>`;
 const num=(k,l)=>`<div><label>${l}</label><input data-k="${k}" type="number" min="1" max="5" value="${D.set[k]}"></div>`;
@@ -696,7 +970,7 @@ function vSlips(){
  $('#main').innerHTML=backBtn+`<div class="panel"><h3>Customer Slip</h3><div class="sl"><div><div class="form" style="grid-template-columns:1fr 1fr">
  ${yn('cs_name','Show restaurant name')}${pick('cs_size','Restaurant name size',[['large','Large'],['normal','Normal']])}
  ${yn('cs_addr','Show address')}${yn('cs_phone','Show phone')}${yn('cs_tax','Show tax number')}${yn('cs_server','Show server')}
- ${yn('cs_cust','Show customer name &amp; address')}${yn('cs_price','Show price of each item')}${yn('cs_big','Large total')}
+ ${yn('cs_cust','Show customer name &amp; address')}${yn('cs_price','Show price of each item')}${yn('cs_big','Large total')}${yn('cs_change','Show cash received &amp; change')}
  ${pick('cs_sep','Separator line',[['-','Dashes ( - )'],['=','Equals ( = )'],['*','Stars ( * )'],['.','Dots ( . )']])}
  <div style="grid-column:1/-1">${txt('cs_head','Top message (optional)','e.g. Welcome!')}</div>
  <div style="grid-column:1/-1">${txt('foot','Footer message','e.g. Thank you for visiting!')}</div>${num('cs_copies','Copies to print')}</div>
@@ -707,7 +981,7 @@ function vSlips(){
  <div style="grid-column:1/-1">${txt('kot_title','KOT title','KITCHEN ORDER')}</div>
  <div style="grid-column:1/-1">${txt('kot_printer','Kitchen printer name (empty = use the main printer)','Exact printer name in Windows')}</div>
  ${pick('kot_size','Item text size',[['large','Large'],['normal','Normal']])}${num('kot_copies','Copies to print')}
- ${yn('kot_info','Show order type, table &amp; customer')}${yn('kot_server','Show server')}${yn('kot_time','Show date &amp; time')}${yn('kot_cat','Group items by category')}</div>
+ ${yn('kot_info','Show order type, table &amp; customer')}${yn('kot_server','Show server')}${yn('kot_time','Show date &amp; time')}${yn('kot_cat','Group items by category')}${yn('kot_notes','Show item notes')}</div>
  <button class="btn pri" id="t2">Test KOT</button></div>
  <div><pre class="slip" id="pv2"></pre></div></div></div>`;
  $('#bk').onclick=()=>{sub='';vSet()};bindK();onKChange=refreshSlips;refreshSlips();

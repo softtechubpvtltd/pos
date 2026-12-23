@@ -2,9 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>Copper POS</title>
+<title>Softtech Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e0d0c;--panel:#171512;--card:#1e1b17;--inp:#12100e;--line:#2b2620;--cu:#d0773a;--cu2:#eb9a5c;--tx:#f1ebe4;--mu:#9a9086;--ok:#4fb27a;--bad:#e5645a;--sh:#0007}
 [data-theme=light]{--bg:#f4f1ed;--panel:#fff;--card:#fbf9f6;--inp:#f6f2ee;--line:#e3dcd3;--cu:#c4651f;--cu2:#b0550f;--tx:#241d17;--mu:#7a6e62;--sh:#3a2a1a1f}
@@ -131,7 +130,7 @@ pre.slip{background:#fff;color:#111;border:1px dashed var(--line);border-radius:
  <div class="logo big">S</div>
  <div class="co">SoftTech Hub Pvt Ltd.</div>
  <div class="ct">softtechubpvtltd@gmail.com<br>+92 319 8716176</div>
- <form id="lf" autocomplete="off"><h2>Sign in to Copper POS</h2>
+ <form id="lf" autocomplete="off"><h2>Sign in to Softtech Hub</h2>
   <label for="lu">Username</label><input id="lu" autocomplete="username" required>
   <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
   <div id="le"></div><button class="btn pri" type="submit" style="width:100%;margin-top:12px;padding:11px">Sign In</button></form>
@@ -154,9 +153,10 @@ pre.slip{background:#fff;color:#111;border:1px dashed var(--line);border-radius:
 <aside id="side"></aside>
 <div id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/10.8.6/jsrsasign-all-min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js"></script>
-<script>if(typeof qz==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.js"><\/script>')</script>
+<!-- QZ library: 1) qz-tray.js next to this file, 2) copy saved in this browser (Printer Settings), 3) internet CDN -->
+<script src="qz-tray.js"></script>
+<script>if(typeof qz==='undefined'){try{var _t=localStorage.getItem('copperpos_qzlib');if(_t)(0,eval)(_t)}catch(e){}}</script>
+<script>if(typeof qz==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js"><\/script>')</script>
 <script>
 /* ================= Data (localStorage, auto-merged with older saves) ================= */
 const K='copperpos_v1',OT=['Dine In','Take Away','Pickup','Delivery'],PM=['Cash','Card','Online'];
@@ -164,14 +164,14 @@ const DEF={cats:[{name:'Drinks',ic:'🥤'},{name:'Food',ic:'🍔'}],
  products:[{id:1,name:'Tea',price:80,cat:'Drinks',ic:'☕',stock:100},{id:2,name:'Soft Drink',price:120,cat:'Drinks',ic:'🥤',stock:80},
  {id:3,name:'Zinger Burger',price:450,cat:'Food',ic:'🍔',stock:40},{id:4,name:'Fries',price:180,cat:'Food',ic:'🍟',stock:60},{id:5,name:'Pizza Slice',price:300,cat:'Food',ic:'🍕',stock:30}],
  sales:[],cart:[],seq:1,suppliers:[],purchases:[],moves:[],pseq:1,ot:'Dine In',pm:'Cash',extra:'',disc:0,
- holds:[],table:'',cname:'',caddr:'',dfee:'',svcOv:'',server:'',emps:[],exps:[],closings:[],tables:Array.from({length:20},(_,i)=>({id:i+1,name:'Table '+(i+1)})),
+ holds:[],table:'',cname:'',caddr:'',dfee:'',svcOv:'',server:'',emps:[],exps:[],closings:[],ings:[],tables:Array.from({length:20},(_,i)=>({id:i+1,name:'Table '+(i+1)})),
  set:{shop:'My Shop',addr:'',phone:'',tax:0,dcharge:0,width:32,printer:'',auto:true,block:true,taxName:'Tax',taxNo:'',foot:'Thank you for visiting!',cert:'',key:'',cur:'Rs.',theme:'light',svcType:'percent',svcVal:0,svcName:'Service Charge',
  cs_name:true,cs_size:'large',cs_addr:true,cs_phone:true,cs_tax:true,cs_server:true,cs_cust:true,cs_price:true,cs_big:true,cs_sep:'-',cs_change:true,cs_head:'',cs_copies:1,
- kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_notes:true,kot_copies:1}};
+ kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_mode:'main',kot_ip:'',kot_port:9100,kot_width:0,kot_fallback:true,recipeStock:true,kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_notes:true,kot_copies:1}};
 function load(){try{const s=JSON.parse(localStorage.getItem(K)||'{}'),d={...structuredClone(DEF),...s,set:{...DEF.set,...(s.set||{})}};
  if(!s.cats)d.cats=[...new Set(d.products.map(p=>p.cat))].map(n=>({name:n,ic:(d.products.find(p=>p.cat===n)||{}).ic||'📦'}));
  if(d.set.foot==='Shukriya! Phir tashreef layein')d.set.foot=DEF.set.foot;
- d.set.theme='light';if(!Array.isArray(d.holds))d.holds=[];if(!Array.isArray(d.emps))d.emps=[];if(!Array.isArray(d.exps))d.exps=[];if(!Array.isArray(d.closings))d.closings=[];
+ d.set.theme='light';if((s.set||{}).kot_mode===undefined&&d.set.kot_printer)d.set.kot_mode='name';if(!Array.isArray(d.holds))d.holds=[];if(!Array.isArray(d.emps))d.emps=[];if(!Array.isArray(d.exps))d.exps=[];if(!Array.isArray(d.closings))d.closings=[];if(!Array.isArray(d.ings))d.ings=[];
  {let k=0;[...d.sales,...d.holds].forEach(o=>{if(!o.id)o.id='x'+(k++)+'-'+o.no})}if(!Array.isArray(d.tables))d.tables=structuredClone(DEF.tables);
  return d}catch(e){return structuredClone(DEF)}}
 let D=load();
@@ -185,6 +185,7 @@ const IC={pos:'<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 11a3 3 0 100-6M22 20c0-2.6-1.7-4.6-4-5.4"/>',
+ recipe:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
  close:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  note:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
  fin:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M7 6l9-3v3"/>',
@@ -195,17 +196,17 @@ const IC={pos:'<path d="M3 4h2l2.4 10.5h10.2L20 7H6"/><circle cx="9" cy="19" r="
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
 const svg=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const TT={pos:'Sale',inv:'Inventory',buy:'Purchasing',emp:'Employees',rep:'Sales Report',close:'Closing',fin:'Finance',set:'Settings'};
+const TT={pos:'Sale',inv:'Inventory',buy:'Purchasing',recipe:'Recipe Lock',emp:'Employees',rep:'Sales Report',close:'Closing',fin:'Finance',set:'Settings'};
 
 /* ================= Shell: sidebar, theme ================= */
-$('#side').innerHTML=`<div class="brand"><span class="logo">C</span>Copper POS</div>`+Object.keys(TT).map(k=>`<button data-t="${k}">${svg(k)}${TT[k]}</button>`).join('');
+$('#side').innerHTML=`<div class="brand"><span class="logo">S</span>Softtech Hub</div>`+Object.keys(TT).map(k=>`<button data-t="${k}">${svg(k)}${TT[k]}</button>`).join('');
 function theme(){document.documentElement.dataset.theme='light'}
 const side=o=>{$('#side').classList.toggle('o',o);$('#ov').classList.toggle('o',o)};
 $('#mb').onclick=()=>side(!$('#side').classList.contains('o'));$('#ov').onclick=()=>side(false);
 $('#ps').onclick=()=>{tab='set';sub='print';render()};
 document.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='set')sub='';side(false);render()});
 const TITLES={...TT,hold:'Hold Orders',tables:'Dine In Tables'};
-function render(){({pos:vPos,inv:vInv,buy:()=>psub==='sup'?vSup():vBuy(),rep:vRep,emp:vEmp,close:vClose,fin:vFin,set:vSet,hold:vHold,tables:vTables})[tab]();$('#ttl').textContent=TITLES[tab];hbadge();[['nb','pos'],['hb','hold'],['tb','tables']].forEach(([b,t])=>$('#'+b).classList.toggle('pri',tab===t));
+function render(){({pos:vPos,inv:vInv,buy:()=>psub==='sup'?vSup():vBuy(),rep:vRep,emp:vEmp,recipe:vRecipe,close:vClose,fin:vFin,set:vSet,hold:vHold,tables:vTables})[tab]();$('#ttl').textContent=TITLES[tab];hbadge();[['nb','pos'],['hb','hold'],['tb','tables']].forEach(([b,t])=>$('#'+b).classList.toggle('pri',tab===t));
  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
 
 /* ================= Sale ================= */
@@ -230,7 +231,7 @@ function vPos(){
  $('#main').innerHTML=`<div class="pos"><div class="left">
  <div class="bar"><input id="sq" placeholder="Search products..." value="${esc(q)}"></div>
  <div class="bar">${cats.map(c=>`<span class="chip ${c===cat?'on':''}" data-c="${c}">${c}</span>`).join('')}</div>
- <div class="scroll"><div class="grid">${list.map(p=>`<div class="card" data-id="${p.id}">${pv(p)}<h4>${p.name}</h4><div class="pr">${money(p.price)}</div><small>${p.cat} · ${p.stock<=0?'<b style="color:var(--bad)">Out of stock</b>':'Stock '+p.stock}</small></div>`).join('')||'<p class="hint">No products in this category. Add some in Settings → Edit Menu.</p>'}</div></div></div>
+ <div class="scroll"><div class="grid">${list.map(p=>`<div class="card" data-id="${p.id}">${pv(p)}<h4>${p.name}</h4><div class="pr">${money(p.price)}</div><small>${p.cat} · ${stockLabel(p)}</small></div>`).join('')||'<p class="hint">No products in this category. Add some in Settings → Edit Menu.</p>'}</div></div></div>
  <div class="cart"><h3 style="font-size:15px;margin-bottom:10px">Current Order</h3>
  <div class="tabs" style="margin-bottom:0">${OT.map(o=>`<div class="tab ${o===D.ot?'on':''}" data-o="${o}" style="min-width:70px;padding:8px 4px;font-size:13px">${o}</div>`).join('')}</div>
  <div style="margin-top:10px">${ctxHTML()}</div><div class="items" id="items"></div>
@@ -260,10 +261,10 @@ function cartUI(){
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>chg(+b.dataset.a,1));
  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>itemNote(+b.dataset.n))}
 function add(id){const p=D.products.find(x=>x.id===id),i=D.cart.find(x=>x.id===id);
- if(D.set.block&&(i?i.qty:0)+1>p.stock)return toast(p.stock>0?'Only '+p.stock+' left in stock':'Out of stock');
- if(i)i.qty++;else D.cart.push({id,name:p.name,price:p.price,cost:p.cost||0,qty:1,cat:p.cat});save();cartUI()}
+ if(D.set.block&&(i?i.qty:0)+1>availOf(p))return toast(availOf(p)>0?'Only '+availOf(p)+(usesRecipe(p)?' can be made with the ingredients in stock':' left in stock'):'Out of stock');
+ if(i)i.qty++;else D.cart.push({id,name:p.name,price:p.price,cost:costOf(p),rl:isLocked(p)?1:0,qty:1,cat:p.cat});save();cartUI()}
 function chg(id,d){const i=D.cart.find(x=>x.id===id);
- if(d>0&&D.set.block){const p=D.products.find(x=>x.id===id);if(p&&i.qty+1>p.stock)return toast('Only '+p.stock+' left in stock')}
+ if(d>0&&D.set.block){const p=D.products.find(x=>x.id===id);if(p&&i.qty+1>availOf(p))return toast('Only '+availOf(p)+' left')}
  i.qty+=d;if(i.qty<=0)D.cart=D.cart.filter(x=>x!==i);save();cartUI()}
 
 /* ================= Placing orders: Hold, or Pay (with popup) ================= */
@@ -276,7 +277,6 @@ function validOrder(){
 function buildOrder(){const t=totals(),ot=D.ot,e=(ot==='Dine In'||ot==='Pickup')?D.emps.find(x=>x.id==D.server):null,
  o={id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),items:D.cart.map(i=>({...i})),ot,table:ot==='Dine In'?D.table:'',cname:D.cname||'',caddr:ot==='Delivery'?(D.caddr||''):'',server:e?{code:e.code,name:e.name}:null,...t};
  o.extra=extraOf(o);return o}
-function takeStock(o){o.items.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(p){p.stock=Math.max(0,p.stock-i.qty);move(p.id,p.name,'Sale',-i.qty,'Order #'+o.no)}})}
 async function holdOrder(){if(!validOrder())return;
  const o=buildOrder();o.no=D.seq++;o.placed=new Date().toISOString();takeStock(o);D.holds.unshift(o);clearOrder();save();vPos();hbadge();
  toast('Order #'+o.no+' placed. Payment is pending.');if(D.set.kot_on)await printKOT(o,true)}
@@ -318,7 +318,8 @@ function payHold(id){const h=D.holds.find(x=>x.id===id);if(!h)return;const no=h.
   D.holds.splice(i,1);Object.assign(h,r);h.date=new Date().toISOString();D.sales.unshift(h);save();render();
   toast('Order #'+no+' paid');if(D.set.auto)await printReceipt(h)})}
 function cancelHold(id){const h=D.holds.find(x=>x.id===id);if(!h)return;const no=h.no;if(!confirm('Cancel order #'+no+'? Its stock will be returned.'))return;
- h.items.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(p){p.stock+=i.qty;move(p.id,p.name,'Cancelled order',i.qty,'Order #'+no)}});
+ h.items.forEach(i=>{if(i.used){i.used.forEach(([gid,u])=>{const g=ingOf(gid);if(g){g.stock=+(g.stock+u).toFixed(4);move(g.id,g.name,'Cancelled order',u,'Order #'+no)}});return}
+  const p=D.products.find(x=>x.id===i.id);if(p){p.stock+=i.qty;move(p.id,p.name,'Cancelled order',i.qty,'Order #'+no)}});
  D.holds=D.holds.filter(x=>x!==h);save();render()}
 
 /* ================= Hold orders, tables, clock ================= */
@@ -385,7 +386,7 @@ function mItems(back){
  <div><label>Price</label><input id="pp" type="number" min="0" value="${p0?p0.price:''}"></div>
  <div><label>Icon (emoji, shown when there is no picture)</label><input id="pi" value="${p0?(p0.ic||''):'📦'}"></div>
  <div><label>${p0?'Stock (change it in Inventory)':'Opening stock'}</label><input id="ps2" type="number" min="0" value="${p0?p0.stock:0}" ${p0?'disabled':''}></div>
- <div><label>Cost price</label><input id="pcst" type="number" min="0" value="${p0?(p0.cost||''):''}"></div>
+ <div><label>Cost price${p0&&isLocked(p0)?' (set by locked recipe)':''}</label><input id="pcst" type="number" min="0" value="${p0?(isLocked(p0)?+costOf(p0).toFixed(2):(p0.cost||'')):''}" ${p0&&isLocked(p0)?'disabled':''}></div>
  <div><label>Reorder level (alert at)</label><input id="pmin" type="number" min="0" value="${p0?(p0.min||0):10}"></div></div>
  <div class="bar" style="margin-bottom:14px"><div id="pvw" style="width:64px;height:64px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--inp)"></div>
  <button class="btn" id="up">Upload Picture</button><button class="btn bad" id="rm">Remove Picture</button>
@@ -393,7 +394,7 @@ function mItems(back){
  <div class="bar" style="margin:0"><button class="btn pri" id="pa">${p0?'Save Changes':'Add Item'}</button>${p0?'<button class="btn" id="pcx">Cancel</button>':''}</div></div>
  <div class="bar">${['All',...D.cats.map(c=>c.name)].map(c=>`<span class="chip ${c===f?'on':''}" data-f="${c}">${c}</span>`).join('')}</div>
  <div class="panel"><table><tr><th>Item</th><th>Category</th><th>Price</th><th>Cost</th><th>Stock</th><th></th></tr>
- ${D.products.filter(p=>f==='All'||p.cat===f).map(p=>`<tr><td>${thumb(p)} &nbsp;${p.name}</td><td>${p.cat}</td><td>${money(p.price)}</td><td>${money(p.cost||0)}</td><td>${p.stock}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-e="${p.id}">Edit</button> <button class="btn bad" data-d="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No items.</td></tr>'}</table></div>`;
+ ${D.products.filter(p=>f==='All'||p.cat===f).map(p=>`<tr><td>${thumb(p)} &nbsp;${p.name}</td><td>${p.cat}</td><td>${money(p.price)}</td><td>${money(costOf(p))}</td><td>${p.stock}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-e="${p.id}">Edit</button> <button class="btn bad" data-d="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No items.</td></tr>'}</table></div>`;
  $('#pc').value=p0?p0.cat:(f!=='All'?f:D.cats[0].name);
  const pvw=()=>{$('#pvw').innerHTML=MI?`<img src="${MI}" alt="" style="width:100%;height:100%;object-fit:cover">`:'<span class="hint">No picture</span>'};pvw();
  $('#up').onclick=()=>$('#fi2').click();
@@ -425,17 +426,17 @@ function mCats(back){
 
 /* ================= Inventory, Purchasing & Suppliers ================= */
 function move(id,name,type,qty,ref,note){D.moves.unshift({date:new Date().toISOString(),id,name,type,qty,ref:ref||'',note:note||''});if(D.moves.length>1000)D.moves.length=1000}
-const sstat=p=>p.stock<=0?['Out of stock','var(--bad)']:((p.min||0)>0&&p.stock<=p.min)?['Low stock','var(--cu)']:['In stock','var(--ok)'];
+const sstat=p=>availOf(p)<=0?['Out of stock','var(--bad)']:((p.min||0)>0&&availOf(p)<=p.min)?['Low stock','var(--cu)']:['In stock','var(--ok)'];
 const badge=(t,c)=>`<span style="color:${c};font-weight:600">${t}</span>`;
 const today=()=>new Date().toLocaleDateString('en-CA');
 let invF='All',invLow=false;
-function vInv(){
+function vInv0(){
  const P=D.products.filter(p=>(invF==='All'||p.cat===invF)&&(!invLow||sstat(p)[0]!=='In stock')),
- val=D.products.reduce((a,p)=>a+p.stock*(p.cost||0),0),low=D.products.filter(p=>sstat(p)[0]==='Low stock').length,out=D.products.filter(p=>p.stock<=0).length;
+ val=D.products.reduce((a,p)=>a+(usesRecipe(p)?0:p.stock*costOf(p)),0),low=D.products.filter(p=>sstat(p)[0]==='Low stock').length,out=D.products.filter(p=>availOf(p)<=0).length;
  $('#main').innerHTML=`<div class="stats"><div class="stat"><small>Products</small><div>${D.products.length}</div></div><div class="stat"><small>Stock value (at cost)</small><div>${money(val)}</div></div><div class="stat"><small>Low stock</small><div>${low}</div></div><div class="stat"><small>Out of stock</small><div>${out}</div></div></div>
  <div class="bar">${['All',...D.cats.map(c=>c.name)].map(c=>`<span class="chip ${c===invF?'on':''}" data-if="${c}">${c}</span>`).join('')}<span class="chip ${invLow?'on':''}" id="il">Low / out only</span></div>
  <div class="panel"><table><tr><th>Product</th><th>Category</th><th>Stock</th><th>Reorder at</th><th>Cost</th><th>Price</th><th>Stock value</th><th>Status</th><th></th></tr>
- ${P.map(p=>{const s=sstat(p);return `<tr><td>${p.ic} ${p.name}</td><td>${p.cat}</td><td><b>${p.stock}</b></td><td>${p.min||'-'}</td><td>${money(p.cost||0)}</td><td>${money(p.price)}</td><td>${money(p.stock*(p.cost||0))}</td><td>${badge(s[0],s[1])}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-adj="${p.id}">Adjust</button> <button class="btn" data-ec="${p.id}">Cost / Level</button></td></tr>`}).join('')||'<tr><td colspan=9 class="hint">No products match.</td></tr>'}</table></div>
+ ${P.map(p=>{const s=sstat(p);return `<tr><td>${p.ic} ${p.name}</td><td>${p.cat}</td><td>${usesRecipe(p)?'<b>'+availOf(p)+'</b> <small class="hint">portions</small>':'<b>'+p.stock+'</b>'}</td><td>${p.min||'-'}</td><td>${money(costOf(p))}${isLocked(p)?' <small class="hint">recipe</small>':''}</td><td>${money(p.price)}</td><td>${money(usesRecipe(p)?0:p.stock*costOf(p))}</td><td>${badge(s[0],s[1])}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-adj="${p.id}">Adjust</button> <button class="btn" data-ec="${p.id}">Cost / Level</button></td></tr>`}).join('')||'<tr><td colspan=9 class="hint">No products match.</td></tr>'}</table></div>
  <div class="panel"><h3>Recent stock movements</h3><table><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Reference</th></tr>
  ${D.moves.slice(0,40).map(m=>`<tr><td>${new Date(m.date).toLocaleString('en-GB')}</td><td>${m.name}</td><td>${m.type}</td><td style="color:${m.qty<0?'var(--bad)':'var(--ok)'}">${m.qty>0?'+':''}${m.qty}</td><td>${m.ref}${m.note?' · '+m.note:''}</td></tr>`).join('')||'<tr><td colspan=5 class="hint">No movements yet.</td></tr>'}</table></div>`;
  document.querySelectorAll('[data-if]').forEach(c=>c.onclick=()=>{invF=c.dataset.if;vInv()});
@@ -445,7 +446,7 @@ function vInv(){
   if(!n)return;const why=prompt('Reason (e.g. damaged, recount, expired):','Stock count')||'';
   const nv=Math.max(0,p.stock+n);move(p.id,p.name,'Adjustment',nv-p.stock,'',why);p.stock=nv;save();vInv()});
  document.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{const p=D.products.find(x=>x.id===+b.dataset.ec);
-  const c=prompt('Cost price',p.cost||0);if(c===null)return;const m=prompt('Reorder level (alert when stock reaches this)',p.min||0);if(m===null)return;
+  if(isLocked(p))return toast('The cost comes from the locked recipe. Unlock the recipe to change it.');const c=prompt('Cost price',p.cost||0);if(c===null)return;const m=prompt('Reorder level (alert when stock reaches this)',p.min||0);if(m===null)return;
   p.cost=+c||0;p.min=+m||0;save();vInv()})}
 
 const supTot=s=>{const L=D.purchases.filter(p=>p.sup===s.id),t=L.reduce((a,p)=>a+p.total,0),pd=L.reduce((a,p)=>a+p.paid,0);return{n:L.length,t,pd,due:t-pd}};
@@ -467,26 +468,27 @@ function vBuy0(){
  <div class="form"><div><label>Supplier</label><select id="bs"><option value="">Select supplier</option>${D.suppliers.map(s=>`<option value="${s.id}" ${PD.sup==s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
  <div><label>Date</label><input id="bd" type="date" value="${PD.date}"></div><div><label>Invoice no. / note</label><input id="bn" value="${PD.note}"></div></div>
  ${D.suppliers.length?'':'<p class="hint" style="margin-bottom:10px">Add a supplier first under Suppliers.</p>'}
- <div class="form" style="align-items:end"><div><label>Product</label><select id="bp"><option value="">Select product</option>${D.products.map(p=>`<option value="${p.id}" ${PD.pid==p.id?'selected':''}>${p.name} (${p.cat})</option>`).join('')}</select></div>
+ <div class="form" style="align-items:end"><div><label>Product</label><select id="bp"><option value="">Select product</option><optgroup label="Menu items">${D.products.map(p=>`<option value="${p.id}" ${PD.pid==p.id?'selected':''}>${p.name} (${p.cat})</option>`).join('')}</optgroup>${D.ings.length?`<optgroup label="Ingredients">${D.ings.map(g=>`<option value="i:${g.id}" ${PD.pid==='i:'+g.id?'selected':''}>${g.name} (${g.unit})</option>`).join('')}</optgroup>`:''}</select></div>
  <div><label>Quantity</label><input id="bq" type="number" min="0" value="${PD.qty}"></div><div><label>Unit cost</label><input id="bc" type="number" min="0" value="${PD.cost}"></div><div><button class="btn" id="bl">Add Item</button></div></div>
  <table><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Line total</th><th></th></tr>
- ${PD.lines.map((l,i)=>`<tr><td>${l.name}</td><td>${l.qty}</td><td>${money(l.cost)}</td><td>${money(l.qty*l.cost)}</td><td style="text-align:right"><button class="btn bad" data-rl="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan=5 class="hint">No items added yet.</td></tr>'}</table>
+ ${PD.lines.map((l,i)=>`<tr><td>${l.name}</td><td>${l.qty}${l.kind==='ing'?' '+((ingOf(l.id)||{}).unit||''):''}</td><td>${money(l.cost)}</td><td>${money(l.qty*l.cost)}</td><td style="text-align:right"><button class="btn bad" data-rl="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan=5 class="hint">No items added yet.</td></tr>'}</table>
  <div class="form" style="margin-top:14px;align-items:end"><div><label>Total</label><input value="${money(tot)}" disabled></div><div><label>Paid now</label><input id="bpd" type="number" min="0" value="${PD.paid}"></div><div><button class="btn pri" id="bsv">Save &amp; Receive Stock</button></div></div></div>
  <div class="panel"><h3>Purchase History</h3><table><tr><th>PO</th><th>Date</th><th>Supplier</th><th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr>
  ${D.purchases.slice(0,100).map(p=>{const due=p.total-p.paid,st=due<=0?badge('Paid','var(--ok)'):p.paid>0?badge('Partial','var(--cu)'):badge('Unpaid','var(--bad)');
   return `<tr><td>PO-${p.no}</td><td>${new Date(p.date).toLocaleDateString('en-GB')}</td><td>${p.supName}${p.note?'<br><small class="hint">'+p.note+'</small>':''}</td><td><small>${p.items.map(i=>i.name+' × '+i.qty).join(', ')}</small></td><td>${money(p.total)}</td><td>${money(p.paid)}</td><td>${money(due)}</td><td>${st}</td><td style="text-align:right">${due>0?`<button class="btn" data-pay="${p.no}">Pay</button>`:''}</td></tr>`}).join('')||'<tr><td colspan=9 class="hint">No purchases yet.</td></tr>'}</table></div>`;
  $('#bs').onchange=e=>PD.sup=e.target.value;$('#bd').onchange=e=>PD.date=e.target.value;$('#bn').oninput=e=>PD.note=e.target.value;
  $('#bq').oninput=e=>PD.qty=e.target.value;$('#bc').oninput=e=>PD.cost=e.target.value;$('#bpd').oninput=e=>PD.paid=e.target.value;
- $('#bp').onchange=e=>{PD.pid=e.target.value;const p=D.products.find(x=>x.id==PD.pid);PD.cost=p&&p.cost?String(p.cost):'';$('#bc').value=PD.cost};
- $('#bl').onclick=()=>{const p=D.products.find(x=>x.id==PD.pid),q=+PD.qty,c=+PD.cost;
+ $('#bp').onchange=e=>{PD.pid=e.target.value;const p=refOf(PD.pid);PD.cost=p&&p.cost?String(+(+p.cost).toFixed(2)):'';$('#bc').value=PD.cost};
+ $('#bl').onclick=()=>{const p=refOf(PD.pid),q=+PD.qty,c=+PD.cost,k=String(PD.pid).startsWith('i:')?'ing':'prod';
   if(!p)return toast('Select a product');if(!(q>0))return toast('Enter a quantity');if(PD.cost===''||!(c>=0))return toast('Enter the unit cost');
-  const e=PD.lines.find(l=>l.id===p.id);if(e){e.qty+=q;e.cost=c}else PD.lines.push({id:p.id,name:p.name,qty:q,cost:c});
+  const e=PD.lines.find(l=>l.id===p.id&&(l.kind||'prod')===k);if(e){e.qty+=q;e.cost=c}else PD.lines.push({id:p.id,kind:k,name:p.name,qty:q,cost:c});
   PD.pid=PD.qty=PD.cost='';vBuy()};
  document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{PD.lines.splice(+b.dataset.rl,1);vBuy()});
  $('#bsv').onclick=()=>{if(!PD.sup)return toast('Select a supplier');if(!PD.lines.length)return toast('Add at least one item');
   const sp=D.suppliers.find(s=>s.id==PD.sup),total=PD.lines.reduce((a,l)=>a+l.qty*l.cost,0),paid=Math.min(Math.max(+PD.paid||0,0),total),no=D.pseq++;
   D.purchases.unshift({no,date:new Date(PD.date+'T12:00:00').toISOString(),sup:sp.id,supName:sp.name,note:PD.note,items:PD.lines.map(l=>({...l})),total,paid,pays:paid?[{date:new Date().toISOString(),amount:paid}]:[]});
-  PD.lines.forEach(l=>{const p=D.products.find(x=>x.id===l.id);if(p){p.stock+=l.qty;p.cost=l.cost;move(p.id,p.name,'Purchase',l.qty,'PO-'+no,sp.name)}});
+  PD.lines.forEach(l=>{if(l.kind==='ing'){const g=ingOf(l.id);if(g){const prior=Math.max(0,g.stock);g.cost=(prior+l.qty)>0?(prior*g.cost+l.qty*l.cost)/(prior+l.qty):l.cost;g.stock=+(prior+l.qty).toFixed(4);move(g.id,g.name,'Purchase',l.qty,'PO-'+no,sp.name)}return}
+   const p=D.products.find(x=>x.id===l.id);if(p){p.stock+=l.qty;p.cost=l.cost;move(p.id,p.name,'Purchase',l.qty,'PO-'+no,sp.name)}});
   PD={sup:'',note:'',date:'',pid:'',qty:'',cost:'',paid:'',lines:[]};save();vBuy();toast('PO-'+no+' saved and stock updated')};
  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const p=D.purchases.find(x=>x.no===+b.dataset.pay),due=p.total-p.paid;
   const a=parseFloat(prompt(`Payment to ${p.supName} for PO-${p.no}\nBalance due: ${due}\nAmount paid now:`,due));
@@ -560,6 +562,119 @@ function fEx(F){
   save();vFin();toast('Entry saved')};
  document.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this entry?'))return;D.exps=D.exps.filter(e=>e.id!==+b.dataset.xd);save();vFin()})}
 
+/* ================= Ingredients, recipe costing & Recipe Lock ================= */
+const UNITS=[['kg','g',1000,'kg (recipes use grams)'],['g','g',1,'gram'],['litre','ml',1000,'litre (recipes use ml)'],['ml','ml',1,'ml'],['pcs','pcs',1,'pieces'],['dozen','pcs',12,'dozen (recipes use pieces)'],['packet','packet',1,'packet'],['bottle','bottle',1,'bottle'],['can','can',1,'can']];
+const fx=n=>+(+n).toFixed(3);
+const ingOf=id=>D.ings.find(g=>g.id==id);
+const refOf=pid=>String(pid).startsWith('i:')?ingOf(String(pid).slice(2)):D.products.find(x=>x.id==pid);
+const rLine=l=>{const g=ingOf(l.ing);return g?(+l.qty||0)/(+g.factor||1)*(g.cost||0):0};
+const rCost=r=>r?sumA(r.lines,rLine)/(+r.yield||1)+(+r.extra||0):0;
+const isLocked=p=>!!(p&&p.recipe&&p.recipe.locked);
+const usesRecipe=p=>isLocked(p)&&D.set.recipeStock;
+const costOf=p=>isLocked(p)?rCost(p.recipe):(p.cost||0);
+function maxPortions(p){const r=p.recipe;let m=Infinity;
+ r.lines.forEach(l=>{const g=ingOf(l.ing);if(!g)return;const per=(+l.qty||0)/(+g.factor||1)/(+r.yield||1);if(per>0)m=Math.min(m,Math.floor(g.stock/per+1e-9))});
+ return m===Infinity?0:m}
+const availOf=p=>usesRecipe(p)?maxPortions(p):p.stock;
+const stockLabel=p=>{const a=availOf(p);return a<=0?'<b style="color:var(--bad)">Out of stock</b>':usesRecipe(p)?'Can make '+a:'Stock '+a};
+function takeStock(o){o.items.forEach(i=>{const p=D.products.find(x=>x.id===i.id);if(!p)return;
+ if(usesRecipe(p)){i.used=[];const r=p.recipe;
+  r.lines.forEach(l=>{const g=ingOf(l.ing);if(!g)return;const u=+((+l.qty||0)/(+g.factor||1)/(+r.yield||1)*i.qty).toFixed(4);
+   g.stock=Math.max(0,+(g.stock-u).toFixed(4));i.used.push([g.id,u]);move(g.id,g.name+' (for '+p.name+')','Used in sale',-u,'Order #'+o.no)})}
+ else{p.stock=Math.max(0,p.stock-i.qty);move(p.id,p.name,'Sale',-i.qty,'Order #'+o.no)}})}
+
+/* ---- Inventory tabs: Menu items | Ingredients ---- */
+let isub='items';
+function invTabs(){$('#main').insertAdjacentHTML('afterbegin',`<div class="tabs" style="max-width:380px"><div class="tab ${isub==='items'?'on':''}" data-it="items">Menu Items</div><div class="tab ${isub==='ings'?'on':''}" data-it="ings">Ingredients</div></div>`);
+ document.querySelectorAll('[data-it]').forEach(t=>t.onclick=()=>{isub=t.dataset.it;vInv()})}
+function vInv(){if(isub==='ings')vIng();else vInv0();invTabs()}
+function vIng(){
+ const val=sumA(D.ings,g=>g.stock*g.cost),low=D.ings.filter(g=>(g.min||0)>0&&g.stock<=g.min&&g.stock>0).length,out=D.ings.filter(g=>g.stock<=0).length,
+ st=g=>g.stock<=0?badge('Out of stock','var(--bad)'):((g.min||0)>0&&g.stock<=g.min)?badge('Low stock','var(--cu)'):badge('In stock','var(--ok)');
+ $('#main').innerHTML=`<div class="stats"><div class="stat"><small>Ingredients</small><div>${D.ings.length}</div></div><div class="stat"><small>Stock value</small><div>${money(val)}</div></div><div class="stat"><small>Low stock</small><div>${low}</div></div><div class="stat"><small>Out of stock</small><div>${out}</div></div></div>
+ <div class="panel"><h3>Add Ingredient</h3><div class="form">
+ <div><label>Name</label><input id="gn" placeholder="e.g. Chicken, Flour, Cooking oil"></div>
+ <div><label>Unit (bought in / used in recipes)</label><select id="gu">${UNITS.map((u,i)=>`<option value="${i}">${u[3]}</option>`).join('')}</select></div>
+ <div><label>Opening stock</label><input id="gs" type="number" min="0" step="any" value="0"></div>
+ <div><label>Cost per unit (per kg, litre, piece ...)</label><input id="gc" type="number" min="0" step="any"></div>
+ <div><label>Reorder level</label><input id="gm" type="number" min="0" step="any" value="0"></div></div>
+ <button class="btn pri" id="ga">Add Ingredient</button>
+ <p class="hint" style="margin-top:8px">Buy more of an ingredient in Purchasing (choose it under "Ingredients"). The cost per unit is averaged automatically with every purchase.</p></div>
+ <div class="panel"><table><tr><th>Ingredient</th><th>Stock</th><th>Cost per unit</th><th>Stock value</th><th>Reorder at</th><th>Status</th><th></th></tr>
+ ${D.ings.map(g=>`<tr><td>${g.name}</td><td><b>${fx(g.stock)}</b> ${g.unit}</td><td>${money(g.cost)} / ${g.unit}${g.cost?'':' '+badge('no cost','var(--bad)')}</td><td>${money(g.stock*g.cost)}</td><td>${g.min?fx(g.min)+' '+g.unit:'-'}</td><td>${st(g)}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-ga="${g.id}">Adjust</button> <button class="btn" data-gc="${g.id}">Cost / Level</button> <button class="btn bad" data-gd="${g.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=7 class="hint">No ingredients yet. Add the raw materials you buy (chicken, flour, oil ...), then build recipes in Recipe Lock.</td></tr>'}</table></div>`;
+ $('#ga').onclick=()=>{const n=$('#gn').value.trim();if(!n)return toast('Enter the ingredient name');
+  if(D.ings.some(g=>g.name.toLowerCase()===n.toLowerCase()))return toast('That ingredient already exists');
+  const u=UNITS[+$('#gu').value],g={id:Date.now(),name:n,unit:u[0],ru:u[1],factor:u[2],stock:+$('#gs').value||0,cost:+$('#gc').value||0,min:+$('#gm').value||0};
+  D.ings.push(g);if(g.stock)move(g.id,g.name,'Opening stock',g.stock,'');save();vInv();toast('Ingredient added')};
+ document.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const g=ingOf(b.dataset.ga);
+  const n=parseFloat(prompt(`Adjust stock for "${g.name}" (current ${fx(g.stock)} ${g.unit}).\nEnter a change in ${g.unit}, e.g. 5 to add or -2 to remove:`));if(!n)return;
+  const why=prompt('Reason (e.g. wastage, recount):','Stock count')||'',nv=Math.max(0,+(g.stock+n).toFixed(4));
+  move(g.id,g.name,'Adjustment',+(nv-g.stock).toFixed(4),'',why);g.stock=nv;save();vInv()});
+ document.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const g=ingOf(b.dataset.gc);
+  const c=prompt(`Cost per ${g.unit}`,g.cost||0);if(c===null)return;const m=prompt('Reorder level ('+g.unit+')',g.min||0);if(m===null)return;
+  g.cost=+c||0;g.min=+m||0;save();vInv()});
+ document.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const g=ingOf(b.dataset.gd);
+  if(D.products.some(p=>p.recipe&&p.recipe.lines.some(l=>l.ing==g.id)))return toast('This ingredient is used in a recipe');
+  if(!confirm('Delete '+g.name+'?'))return;D.ings=D.ings.filter(x=>x!==g);save();vInv()})}
+
+/* ---- Recipe Lock page ---- */
+let RE=null,RD=null;
+function recStatus(p){return isLocked(p)?badge('Locked','var(--ok)'):p.recipe&&p.recipe.lines.length?badge('Draft','var(--cu)'):badge('No recipe','var(--mu)')}
+function lockRecipe(p,r){
+ if(!r.lines.length)return toast('Add at least one ingredient first');
+ if(!(+r.yield>0))return toast('Enter how many portions the recipe makes');
+ const bad=r.lines.map(l=>ingOf(l.ing)).filter(g=>!g||!(g.cost>0));
+ if(bad.length)return toast((bad[0]?bad[0].name:'An ingredient')+' has no cost yet. Buy it in Purchasing or set its cost in Inventory → Ingredients first.');
+ const c=rCost(r);p.recipe={lines:r.lines.map(l=>({ing:l.ing,qty:+l.qty})),yield:+r.yield||1,extra:+r.extra||0,locked:true,lockedAt:new Date().toISOString(),lockCost:c};p.cost=c;
+ save();toast('Recipe locked. Cost per portion: '+money(c));return true}
+function vRecipe(){
+ const P=D.products;
+ $('#main').innerHTML=`<div class="bar" style="justify-content:space-between;align-items:flex-start"><p class="hint" style="max-width:760px;margin:0">Build a recipe for each menu item from the ingredients in Inventory → Ingredients (bought in Purchasing). Once a recipe is locked, its real cost and profit show in the Sales Report.</p><div style="width:280px">${yn('recipeStock','Use ingredient stock when selling')}</div></div>
+ ${D.ings.length?'':'<div class="panel"><h3>No ingredients yet</h3><p class="hint" style="margin-bottom:10px">Add your ingredients (and buy them in Purchasing) before making recipes.</p><button class="btn pri" id="gi">Go to Ingredients</button></div>'}
+ ${RE?recEditor():''}
+ <div class="panel"><table><tr><th>Menu item</th><th>Sale price</th><th>Cost per portion</th><th>Profit</th><th>Margin</th><th>Status</th><th></th></tr>
+ ${P.map(p=>{const has=p.recipe&&p.recipe.lines.length,c=has?rCost(p.recipe):null,pf=has?p.price-c:null,ch=isLocked(p)&&p.recipe.lockCost?c-p.recipe.lockCost:0;
+  return `<tr><td>${thumb(p)} &nbsp;${p.name}<br><small class="hint">${p.cat}</small></td><td>${money(p.price)}</td><td>${has?money(c):'-'}${Math.abs(ch)>0.005?`<br><small style="color:${ch>0?'var(--bad)':'var(--ok)'}">${ch>0?'▲':'▼'} ${money(Math.abs(ch))} since lock</small>`:''}</td><td style="color:${pf<0?'var(--bad)':'inherit'}">${has?money(pf):'-'}</td><td>${has&&p.price?(pf/p.price*100).toFixed(1)+'%':'-'}</td><td>${recStatus(p)}</td>
+  <td style="text-align:right;white-space:nowrap">${isLocked(p)?`<button class="btn" data-rv="${p.id}">View</button> <button class="btn bad" data-rul="${p.id}">Unlock</button>`:`<button class="btn" data-rv="${p.id}">${has?'Edit':'Create Recipe'}</button>${has?` <button class="btn pri" data-rlk="${p.id}">Lock</button>`:''}`}</td></tr>`}).join('')||'<tr><td colspan=7 class="hint">No menu items yet.</td></tr>'}</table></div>`;
+ if($('#gi'))$('#gi').onclick=()=>{tab='inv';isub='ings';render()};
+ bindK();
+ document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===+b.dataset.rv);RE=p.id;
+  RD=p.recipe?{lines:p.recipe.lines.map(l=>({...l})),yield:p.recipe.yield,extra:p.recipe.extra,ai:'',aq:''}:{lines:[],yield:1,extra:0,ai:'',aq:''};vRecipe();$('#main').scrollTop=0});
+ document.querySelectorAll('[data-rlk]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===+b.dataset.rlk);if(lockRecipe(p,p.recipe))vRecipe()});
+ document.querySelectorAll('[data-rul]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===+b.dataset.rul);
+  if(!confirm('Unlock the recipe for '+p.name+'? You can edit it and lock it again.'))return;p.recipe.locked=false;save();if(RE===p.id){RD={lines:p.recipe.lines.map(l=>({...l})),yield:p.recipe.yield,extra:p.recipe.extra,ai:'',aq:''}}vRecipe()});
+ if(RE)bindEditor()}
+function recEditor(){const p=D.products.find(x=>x.id===RE),r=RD,lk=isLocked(p),c=rCost(r),pf=p.price-c;
+ return `<div class="panel"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Recipe: ${p.ic} ${p.name} <span class="hint">· sale price ${money(p.price)}</span></h3>${lk?badge('Locked','var(--ok)'):badge('Not locked','var(--cu)')}</div>
+ <table><tr><th>Ingredient</th><th>Quantity</th><th style="text-align:right">Cost per unit</th><th style="text-align:right">Line cost</th><th></th></tr>
+ ${r.lines.map((l,i)=>{const g=ingOf(l.ing);return `<tr><td>${g?g.name:'(deleted)'}</td><td>${l.qty} ${g?(g.ru||g.unit):''}</td><td style="text-align:right">${g?money(g.cost)+' / '+g.unit:'-'}${g&&!g.cost?' '+badge('no cost','var(--bad)'):''}</td><td style="text-align:right">${money(rLine(l))}</td><td style="text-align:right">${lk?'':`<button class="btn bad" data-rrm="${i}">Remove</button>`}</td></tr>`}).join('')||'<tr><td colspan=5 class="hint">No ingredients added yet.</td></tr>'}</table>
+ ${lk?'':`<div class="form" style="margin-top:12px;align-items:end"><div><label>Ingredient</label><select id="ri"><option value="">Select ingredient</option>${D.ings.map(g=>`<option value="${g.id}" ${RD.ai==g.id?'selected':''}>${g.name} (${money(g.cost)} / ${g.unit})</option>`).join('')}</select></div>
+ <div><label>Quantity <span id="ru" class="hint"></span></label><input id="rq" type="number" min="0" step="any" value="${RD.aq||''}"></div><div><button class="btn" id="ra">Add to Recipe</button></div></div>`}
+ <div class="form" style="margin-top:6px"><div><label>This recipe makes (portions)</label><input id="ry" type="number" min="1" step="any" value="${r.yield}" ${lk?'disabled':''}></div>
+ <div><label>Extra cost per portion (packaging, gas ...)</label><input id="rx" type="number" min="0" step="any" value="${r.extra||''}" ${lk?'disabled':''}></div></div>
+ <div class="stats" style="margin:8px 0 12px"><div class="stat"><small>Cost per portion</small><div>${money(c)}</div></div><div class="stat"><small>Sale price</small><div>${money(p.price)}</div></div><div class="stat"><small>Profit per portion</small><div style="color:${pf<0?'var(--bad)':'var(--ok)'}">${money(pf)}</div></div><div class="stat"><small>Margin</small><div>${p.price?(pf/p.price*100).toFixed(1):0}%</div></div></div>
+ <div class="bar" style="margin:0">${lk?'<button class="btn bad" id="rul2">Unlock Recipe</button>':'<button class="btn" id="rsv">Save Draft</button><button class="btn pri" id="rlk2">Lock Recipe</button>'}<button class="btn" id="rcx">Close</button></div></div>`}
+function bindEditor(){const p=D.products.find(x=>x.id===RE);if(!p){RE=null;return}
+ const unit=()=>{const g=ingOf(RD.ai);const u=$('#ru');if(u)u.textContent=g?'(in '+(g.ru||g.unit)+')':''};unit();
+ if($('#ri'))$('#ri').onchange=e=>{RD.ai=e.target.value;unit()};if($('#rq'))$('#rq').oninput=e=>{RD.aq=e.target.value};
+ if($('#ra'))$('#ra').onclick=()=>{const g=ingOf(RD.ai),q=+RD.aq;if(!g)return toast('Select an ingredient');if(!(q>0))return toast('Enter the quantity');
+  const e=RD.lines.find(l=>l.ing==g.id);if(e)e.qty=fx(e.qty+q);else RD.lines.push({ing:g.id,qty:q});RD.ai=RD.aq='';vRecipe()};
+ document.querySelectorAll('[data-rrm]').forEach(b=>b.onclick=()=>{RD.lines.splice(+b.dataset.rrm,1);vRecipe()});
+ if($('#ry'))$('#ry').onchange=e=>{RD.yield=+e.target.value||1;vRecipe()};if($('#rx'))$('#rx').onchange=e=>{RD.extra=+e.target.value||0;vRecipe()};
+ if($('#rsv'))$('#rsv').onclick=()=>{p.recipe={lines:RD.lines.map(l=>({ing:l.ing,qty:+l.qty})),yield:+RD.yield||1,extra:+RD.extra||0,locked:false};save();toast('Draft saved');vRecipe()};
+ if($('#rlk2'))$('#rlk2').onclick=()=>{if(lockRecipe(p,RD))vRecipe()};
+ if($('#rul2'))$('#rul2').onclick=()=>{if(!confirm('Unlock the recipe for '+p.name+'?'))return;p.recipe.locked=false;save();vRecipe()};
+ $('#rcx').onclick=()=>{RE=null;RD=null;vRecipe()}}
+
+/* ---- Sales report: recipe-locked items, cost vs profit ---- */
+function recPanel(R){
+ if(!R.rec.length)return '<div class="panel"><h3>Recipe-locked items: cost &amp; profit</h3><p class="hint">No items with a locked recipe were sold in this period. Lock recipes under Recipe Lock to see their real cost and profit here.</p></div>';
+ const T=R.rec.reduce((a,x)=>({q:a.q+x.qty,s:a.s+x.amt,c:a.c+x.cost}),{q:0,s:0,c:0}),mg=(a,c)=>a?((a-c)/a*100).toFixed(1)+'%':'-',pc=v=>`<span style="color:${v<0?'var(--bad)':'var(--ok)'}">${money(v)}</span>`;
+ return `<div class="panel"><h3>Recipe-locked items: cost &amp; profit</h3><table><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Sale amount</th><th style="text-align:right">Cost (recipe)</th><th style="text-align:right">Profit</th><th style="text-align:right">Margin</th></tr>
+ ${R.rec.map(x=>`<tr><td>${x.name}</td><td style="text-align:right">${x.qty}</td><td style="text-align:right">${money(x.amt)}</td><td style="text-align:right">${money(x.cost)}</td><td style="text-align:right">${pc(x.amt-x.cost)}</td><td style="text-align:right">${mg(x.amt,x.cost)}</td></tr>`).join('')}
+ <tr><td><b>Total</b></td><td style="text-align:right"><b>${T.q}</b></td><td style="text-align:right"><b>${money(T.s)}</b></td><td style="text-align:right"><b>${money(T.c)}</b></td><td style="text-align:right"><b>${pc(T.s-T.c)}</b></td><td style="text-align:right"><b>${mg(T.s,T.c)}</b></td></tr></table>
+ <p class="hint" style="margin-top:8px">Sale amount is before discounts. Cost is the recipe cost at the time of each sale.</p></div>`}
+
 /* ================= Sales report (calendar range, PDF export) ================= */
 const escH=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ymd=d=>d.toLocaleDateString('en-CA');
@@ -578,10 +693,11 @@ function repData(){
  prof=sumA(L,s=>sumA(s.items,i=>(i.price-(i.cost!=null?i.cost:((D.products.find(p=>p.id===i.id)||{}).cost||0)))*i.qty)-(s.disc||0)),
  grp=f=>{const m={};L.forEach(s=>f(s).forEach(([k,amt,cnt])=>{const e=m[k]=m[k]||{n:k,amt:0,cnt:0};e.amt+=amt;e.cnt+=cnt}));return Object.values(m).sort((a,b)=>b.amt-a.amt)},
  im={};L.forEach(s=>s.items.forEach(i=>{const c=catOf(i),k=c+'|'+i.name,e=im[k]=im[k]||{name:i.name,cat:c,qty:0,amt:0};e.qty+=i.qty;e.amt+=i.price*i.qty}));
+ const rm={};L.forEach(s=>s.items.forEach(i=>{if(!i.rl)return;const e=rm[i.name]=rm[i.name]||{name:i.name,cat:catOf(i),qty:0,amt:0,cost:0};e.qty+=i.qty;e.amt+=i.price*i.qty;e.cost+=(i.cost||0)*i.qty}));
  const dm={};L.forEach(s=>{const k=ymd(new Date(s.date)),e=dm[k]=dm[k]||{k,n:0,tot:0,disc:0,svc:0,fee:0};e.n++;e.tot+=s.total;e.disc+=s.disc||0;e.svc+=s.svc||0;e.fee+=s.fee||0});
  return{L,count:L.length,tot,avg:L.length?tot/L.length:0,prof,svc:sumA(L,s=>s.svc||0),fee:sumA(L,s=>s.fee||0),disc:sumA(L,s=>s.disc||0),
   byPay:grp(s=>[[s.pay||'Cash',s.total,1]]),byOT:grp(s=>[[s.ot||'-',s.total,1]]),byCat:grp(s=>s.items.map(i=>[catOf(i),i.price*i.qty,i.qty])),
-  items:Object.values(im).sort((a,b)=>b.qty-a.qty),days:Object.values(dm).sort((a,b)=>a.k.localeCompare(b.k))}}
+  items:Object.values(im).sort((a,b)=>b.qty-a.qty),rec:Object.values(rm).sort((a,b)=>b.amt-a.amt),days:Object.values(dm).sort((a,b)=>a.k.localeCompare(b.k))}}
 function vRep(){
  const R=repData(),pre=[['today','Today'],['yest','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['month','This month'],['all','All time']],
  tbl=(h,r)=>`<div class="panel"><h3>${h}</h3><table>${r.map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td class="hint">No data</td></tr>'}</table></div>`;
@@ -592,6 +708,7 @@ function vRep(){
  <button class="btn" id="xk">Export Item (Kitchen) Report</button><button class="btn pri" id="xp">Export PDF</button></div></div>
  <div class="stats"><div class="stat"><small>Total sales</small><div>${money(R.tot)}</div></div><div class="stat"><small>Orders</small><div>${R.count}</div></div><div class="stat"><small>Average order</small><div>${money(R.avg)}</div></div><div class="stat"><small>Gross profit (price − cost)</small><div>${money(R.prof)}</div></div><div class="stat"><small>Service charges</small><div>${money(R.svc)}</div></div><div class="stat"><small>Delivery charges</small><div>${money(R.fee)}</div></div><div class="stat"><small>Discounts given</small><div>${money(R.disc)}</div></div></div>
  <div class="two">${tbl('By payment type',R.byPay.map(x=>[x.n,x.amt]))}${tbl('By order type',R.byOT.map(x=>[x.n,x.amt]))}${tbl('By category',R.byCat.map(x=>[x.n,x.amt]))}${tbl('Top items',R.items.slice(0,10).map(x=>[x.name+' × '+x.qty,x.amt]))}</div>
+ ${recPanel(R)}
  <div class="panel"><h3>Orders</h3><table><tr><th>#</th><th>Date &amp; time</th><th>Order type</th><th>Payment</th><th>Total</th><th></th></tr>${R.L.slice().reverse().slice(0,300).map(s=>`<tr><td>${s.no}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.ot||'-'}${s.extra?'<br><small class="hint">'+escH(s.extra)+'</small>':''}</td><td>${s.pay}</td><td>${money(s.total)}${s.fee?'<br><small class="hint">incl. delivery '+money(s.fee)+'</small>':''}${s.svc?'<br><small class="hint">incl. service '+money(s.svc)+'</small>':''}</td><td style="text-align:right"><button class="btn" data-r="${s.id}">Reprint</button></td></tr>`).join('')||'<tr><td colspan=6 class="hint">No orders in this period.</td></tr>'}</table></div>`;
  document.querySelectorAll('[data-rp]').forEach(c=>c.onclick=()=>{setPreset(c.dataset.rp);vRep()});
  const dch=()=>{rp='custom';rf=$('#rf').value;rt=$('#rt').value;if(rf&&rt&&rf>rt){const x=rf;rf=rt;rt=x}vRep()};
@@ -651,6 +768,8 @@ function exportSales(){const R=repData();if(!R.count)return toast('No sales in t
  const sec=(t,rows)=>{p.h(t);p.table([{h:t.replace('By ','').replace(/^./,c=>c.toUpperCase()),w:235},{h:'Orders / Qty',w:90,a:'r'},{h:'Amount',w:120,a:'r'},{h:'Share',w:78,a:'r'}],rows.map(x=>[x.n,x.cnt,m(x.amt),sh(x.amt)]))};
  sec('By payment type',R.byPay);sec('By order type',R.byOT);sec('By category',R.byCat);
  p.h('Top items');p.table([{h:'Item',w:215},{h:'Category',w:110},{h:'Qty',w:60,a:'r'},{h:'Amount',w:138,a:'r'}],R.items.slice(0,15).map(i=>[i.name,i.cat,i.qty,m(i.amt)]));
+ if(R.rec.length){p.h('Recipe-locked items: cost vs profit');const T=R.rec.reduce((a,x)=>({q:a.q+x.qty,s:a.s+x.amt,c:a.c+x.cost}),{q:0,s:0,c:0}),mg=(a,c)=>a?((a-c)/a*100).toFixed(1)+'%':'-';
+  p.table([{h:'Item',w:175},{h:'Qty',w:45,a:'r'},{h:'Sale amount',w:90,a:'r'},{h:'Cost (recipe)',w:90,a:'r'},{h:'Profit',w:78,a:'r'},{h:'Margin',w:45,a:'r'}],[...R.rec.map(x=>[x.name,x.qty,m(x.amt),m(x.cost),m(x.amt-x.cost),mg(x.amt,x.cost)]),Object.assign(['Total',T.q,m(T.s),m(T.c),m(T.s-T.c),mg(T.s,T.c)],{bold:1})])}
  if(R.days.length>1){p.h('Daily sales');p.table([{h:'Date',w:130},{h:'Orders',w:55,a:'r'},{h:'Total sales',w:100,a:'r'},{h:'Discounts',w:80,a:'r'},{h:'Service',w:80,a:'r'},{h:'Delivery',w:78,a:'r'}],R.days.map(x=>[fmtD(x.k),x.n,m(x.tot),m(x.disc),m(x.svc),m(x.fee)]))}
  p.h('Orders');p.table([{h:'#',w:36},{h:'Date & time',w:118},{h:'Order type',w:68},{h:'Details',w:151},{h:'Payment',w:55},{h:'Total',w:95,a:'r'}],
   R.L.map(s=>[s.no,new Date(s.date).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),s.ot||'-',s.extra||'',s.pay||'',m(s.total)]),{size:8,rh:14});
@@ -740,19 +859,20 @@ function itemNote(id){const it=D.cart.find(x=>x.id===id);if(!it)return;const m=$
 
 /* ================= Settings (hub, restaurant, printer) ================= */
 let sub='',onKChange=null;
-const NUMK=['tax','width','dcharge','svcVal','cs_copies','kot_copies'],
- BOOLK=['auto','block','cs_name','cs_addr','cs_phone','cs_tax','cs_server','cs_cust','cs_price','cs_big','cs_change','kot_on','kot_info','kot_server','kot_time','kot_cat','kot_notes'];
+const NUMK=['tax','width','dcharge','svcVal','cs_copies','kot_copies','kot_port','kot_width'],
+ BOOLK=['auto','block','cs_name','cs_addr','cs_phone','cs_tax','cs_server','cs_cust','cs_price','cs_big','cs_change','kot_on','kot_info','kot_server','kot_time','kot_cat','kot_notes','kot_fallback','recipeStock'];
 const backBtn='<button class="btn" id="bk" style="margin-bottom:14px">← Settings</button>';
 function bindK(){document.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{let v=el.value;const k=el.dataset.k;
  if(NUMK.includes(k))v=+v;if(BOOLK.includes(k))v=v==='1';if(['printer','cert','key','kot_printer'].includes(k))v=v.trim();
- D.set[k]=v;save();if(k==='cert'||k==='key')setupSecurity();if(onKChange)onKChange();toast('Saved')})}
+ D.set[k]=v;save();if(k==='cert'||k==='key')setupSecurity();if(onKChange)onKChange(k);toast('Saved')})}
 function vSet(){
- onKChange=null;if(sub==='rest')return vRest();if(sub==='slips')return vSlips();if(sub==='print')return vPrint();if(sub==='menu')return vMenu(true);if(sub==='tables')return vTbSet();
+ onKChange=null;if(sub==='rest')return vRest();if(sub==='slips')return vSlips();if(sub==='kitchen')return vKitchen();if(sub==='print')return vPrint();if(sub==='menu')return vMenu(true);if(sub==='tables')return vTbSet();
  const O=[['rest','Edit Restaurant','Business name, address, phone, tax name and number, dine-in service charge, currency and delivery charge.'],
   ['print','Printer Settings','QZ Tray connection, certificate and private key, printer selection, paper width and auto-print.'],
   ['menu','Edit Menu','Add and edit menu items with optional pictures, and manage categories.'],
   ['tables','Edit Tables','Create and manage the dine-in tables (Table 1, Table 2, ...).'],
-  ['slips','Slips: KOT &amp; Customer Slip','Customize what prints on the customer slip and on the kitchen order ticket (KOT), with a live preview.']];
+  ['slips','Slips: KOT &amp; Customer Slip','Customize what prints on the customer slip and on the kitchen order ticket (KOT), with a live preview.'],
+  ['kitchen','Kitchen Printer Setup (LAN)','Connect the kitchen printer over the local network (works without internet) and choose where the KOT prints.']];
  $('#main').innerHTML=`<div class="two">${O.map(([k,t,d])=>`<div class="panel opt" data-s="${k}"><h3>${t} ›</h3><p class="hint">${d}</p></div>`).join('')}</div>
  <div class="panel"><h3>Backup</h3><div class="bar"><button class="btn" id="ex">Export Backup</button><button class="btn" id="im">Import Backup</button><input type="file" id="fi" accept=".json" hidden></div><p class="hint">Exports everything: menu, pictures, sales, purchases, inventory and settings.</p></div>`;
  document.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{sub=c.dataset.s;vSet()});
@@ -781,7 +901,7 @@ function vRest(){const s=D.set,v=x=>String(x).replace(/"/g,'&quot;');
  <p class="hint">Applied automatically to Dine In orders and printed on the slips. It can be changed or waived on any order from the Sale screen.</p></div>`;
  $('#bk').onclick=()=>{sub='';vSet()};bindK()}
 function vPrint(){const s=D.set;
- $('#main').innerHTML=backBtn+`<div class="panel"><h3>Receipt Printer (QZ Tray)</h3>
+ $('#main').innerHTML=backBtn+qzLibPanel()+`<div class="panel"><h3>Receipt Printer (QZ Tray)</h3>
  <div class="form"><div><label>Detected printers</label><select id="prs"><option value="">${s.printer?s.printer:'Click "Detect Printers"'}</option></select></div>
  <div><label>Printer name (type it manually if detection is empty)</label><input id="pm2" data-k="printer" value="${s.printer}" placeholder="Exact name from Windows Printers &amp; scanners"></div>
  <div><label>Paper width</label><select data-k="width"><option value="32" ${s.width==32?'selected':''}>58 mm (32 characters)</option><option value="42" ${s.width==42?'selected':''}>80 mm (42 characters)</option><option value="48" ${s.width==48?'selected':''}>80 mm compact (48 characters)</option></select></div>
@@ -793,7 +913,7 @@ function vPrint(){const s=D.set;
  <p class="hint">The certificate and key are stored only in this browser. To avoid approval prompts, the same certificate must be trusted in QZ Tray (Advanced → Site Manager).</p></div>`;
  $('#bk').onclick=()=>{sub='';vSet()};bindK();
  $('#prs').onchange=e=>{if(!e.target.value)return;D.set.printer=e.target.value;$('#pm2').value=e.target.value;save()};
- $('#det').onclick=detect;
+ $('#det').onclick=detect;bindQzLib();
  $('#tp').onclick=()=>printReceipt({no:'TEST',date:new Date().toISOString(),items:[{name:'Test item',price:100,qty:1}],pay:'Cash',ot:'Dine In',extra:'Table 1',sub:100,disc:0,tax:0,fee:0,total:100})}
 
 /* ================= Settings: Edit Tables ================= */
@@ -821,6 +941,72 @@ function vTbSet(){
   if(tblOrders(t.name).length)return toast('This table has an unpaid order');
   if(!confirm('Delete '+t.name+'?'))return;D.tables=D.tables.filter(x=>x!==t);if(D.table===t.name)D.table='';save();vTbSet()})}
 
+/* ================= Offline support: signing without libraries, QZ library loader ================= */
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const asn1len=n=>n<128?[n]:n<256?[0x81,n]:[0x82,n>>8,n&255];
+function pkcs1to8(d){const ver=[0x02,0x01,0x00],oid=[0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00],oct=[0x04,...asn1len(d.length)],
+ total=ver.length+oid.length+oct.length+d.length;return new Uint8Array([0x30,...asn1len(total),...ver,...oid,...oct,...d])}
+let keyCache={k:'',p:null};
+function importKey(pem){
+ if(keyCache.k===pem&&keyCache.p)return keyCache.p;
+ if(!(window.crypto&&crypto.subtle))return Promise.reject(new Error('This browser cannot sign here (a secure page is required)'));
+ const m=/-----BEGIN ([A-Z ]+)-----([\s\S]+?)-----END \1-----/.exec(String(pem).trim());
+ if(!m)return Promise.reject(new Error('The key must include the BEGIN and END lines'));
+ if(/ENCRYPTED/.test(m[1]))return Promise.reject(new Error('Encrypted private keys are not supported'));
+ let der;try{der=b64d(m[2].replace(/\s+/g,''))}catch(e){return Promise.reject(new Error('The key text is not valid'))}
+ const p=crypto.subtle.importKey('pkcs8',m[1]==='RSA PRIVATE KEY'?pkcs1to8(der):der,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-512'},false,['sign']);
+ keyCache={k:pem,p};p.catch(()=>{keyCache={k:'',p:null}});return p}
+const signText=(pem,text)=>importKey(pem).then(key=>crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,new TextEncoder().encode(text))).then(sig=>btoa(String.fromCharCode(...new Uint8Array(sig))));
+function qzReady(){if(typeof qz!=='undefined')try{qz.websocket.setClosedCallbacks(()=>status())}catch(e){}}
+const qzLibPanel=()=>`<div class="panel"><h3>QZ Tray Library (offline use)</h3>
+ <p style="margin-bottom:8px">Status: ${typeof qz!=='undefined'?badge('Loaded','var(--ok)'):badge('Not loaded','var(--bad)')}</p>
+ <p class="hint" style="margin-bottom:10px">Without internet this app needs the file <b>qz-tray.js</b> once. Either put it in the same folder as this HTML file, or load it here and it is remembered by this browser. You can find it inside the QZ Tray folder (...\\QZ Tray\\demo\\js\\qz-tray.js), or download it once on any device with internet from cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js</p>
+ <div class="bar" style="margin:0"><button class="btn" id="ql">Load qz-tray.js file</button><input type="file" id="qf" accept=".js,text/javascript" hidden></div></div>`;
+function bindQzLib(){const b=$('#ql');if(!b)return;b.onclick=()=>$('#qf').click();
+ $('#qf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const t=String(r.result);if(t.length<2000||!/qz/i.test(t))throw new Error('That does not look like qz-tray.js');
+   (0,eval)(t);if(typeof qz==='undefined')throw new Error('The file did not load');
+   localStorage.setItem('copperpos_qzlib',t);qzReady();secured='';toast('QZ library loaded and saved for offline use');vPrint()}
+   catch(x){toast('Could not load the file: '+msg(x))}};r.readAsText(f)}}
+
+/* ================= Kitchen printer (LAN) ================= */
+const isIp=v=>/^\d{1,3}(\.\d{1,3}){3}$/.test(v)&&v.split('.').every(n=>+n<=255);
+function kitchenCfg(){const s=D.set,mode=s.kot_mode||'main';
+ if(mode==='lan'){const ip=String(s.kot_ip||'').trim();if(!isIp(ip))throw new Error('Enter a valid kitchen printer IP address (like 192.168.1.50)');return{host:ip,port:+s.kot_port||9100}}
+ if(mode==='name'){if(!s.kot_printer)throw new Error('Enter the kitchen printer name in Settings → Kitchen Printer Setup');return s.kot_printer}
+ if(!s.printer)throw new Error('Select the main printer in Settings first');return s.printer}
+const kitchenDesc=()=>{const s=D.set,m=s.kot_mode||'main';
+ return m==='lan'?'Kitchen printer on the network: '+(s.kot_ip||'(no IP yet)')+':'+(s.kot_port||9100):m==='name'?'Installed printer: '+(s.kot_printer||'(not set)'):'Same as the main printer'+(s.printer?' ('+s.printer+')':'')};
+function vKitchen(){const s=D.set,m=s.kot_mode||'main';
+ $('#main').innerHTML=backBtn+`<div class="panel"><h3>Kitchen Printer Setup (LAN, no internet needed)</h3>
+ <p class="hint" style="margin-bottom:12px">The customer slip prints on the main (USB) printer. The KOT can print on a separate kitchen printer that is connected through the local network (LAN), even when the router has no internet.</p>
+ <div class="form">${pick('kot_mode','Where should the KOT print?',[['main','Same as the main printer'],['lan','Kitchen printer on the network (IP address)'],['name','An installed printer (by name)']])}
+ ${m==='lan'?txt('kot_ip','Kitchen printer IP address','e.g. 192.168.1.50')+`<div><label>Port (usually 9100)</label><input data-k="kot_port" type="number" min="1" max="65535" value="${s.kot_port||9100}"></div>`:''}
+ ${m==='name'?txt('kot_printer','Installed printer name (exact name in Windows)','e.g. Kitchen-Printer'):''}
+ ${pick('kot_width','Kitchen paper width',[[0,'Same as the main printer'],[32,'58 mm (32 characters)'],[42,'80 mm (42 characters)'],[48,'80 mm compact (48 characters)']])}
+ ${yn('kot_on','Print the KOT automatically when an order is placed')}${yn('kot_fallback','If the kitchen printer cannot be reached, print the KOT on the main printer')}
+ ${num('kot_copies','KOT copies')}</div>
+ <p class="hint" style="margin-bottom:10px">Currently: <b id="kd">${escH(kitchenDesc())}</b>. The KOT layout, text size and notes are customized in Slips: KOT &amp; Customer Slip.</p>
+ <div class="bar" style="margin:0"><button class="btn pri" id="kc">Check Connection</button><button class="btn" id="kt">Test KOT</button><button class="btn" id="kn">Show This PC's Network</button></div><div id="kg" style="margin-top:10px"></div></div>
+ <div class="panel"><h3>How to set up (offline LAN)</h3><ol class="hint" style="padding-left:18px;line-height:1.8">
+ <li>Connect the kitchen printer and this PC to the same router or switch with LAN cables. The internet is not needed.</li>
+ <li>Print the printer's self-test page (usually hold the FEED button while switching the printer on) to read its IP address and port (normally 9100).</li>
+ <li>The first three numbers of the printer's IP must match this PC's IP (for example 192.168.1.x). Press "Show This PC's Network" to see this PC's address. If the printer has a different range or 0.0.0.0, set a fixed IP in the printer with its utility or web page.</li>
+ <li>Choose "Kitchen printer on the network", enter the IP and port, press Check Connection, then Test KOT.</li>
+ <li>Keep QZ Tray running on this PC. It needs the QZ library file when offline (Printer Settings → QZ Tray Library). Customer slips keep printing on the USB printer.</li></ol></div>`;
+ $('#bk').onclick=()=>{sub='';vSet()};bindK();
+ onKChange=k=>{if(k==='kot_mode')vKitchen();else{const d=$('#kd');if(d)d.textContent=kitchenDesc()}};
+ const log=(t,x)=>$('#kg').insertAdjacentHTML('beforeend',`<div class="lg ${t}">${x}</div>`),
+ run=async(btn,fn)=>{$('#kg').innerHTML='';btn.disabled=true;try{await fn()}catch(e){log('er','<b>Could not reach the kitchen printer:</b> '+escH(msg(e))+'<br>Check the cable, the IP address, that this PC and the printer are on the same network (same first three numbers) and that QZ Tray is running.')}finally{btn.disabled=false}};
+ $('#kc').onclick=e=>run(e.currentTarget,async()=>{const t=kitchenCfg();log('in','Connecting to <b>'+escH(kitchenDesc())+'</b> ...');await sendPrint(t,'\x1B@',1,12000);log('ok','The printer accepted the connection.')});
+ $('#kt').onclick=e=>run(e.currentTarget,async()=>{const t=kitchenCfg();await sendPrint(t,buildSlip('kot',sample(),true),D.set.kot_copies,12000);log('ok','Test KOT sent to <b>'+escH(kitchenDesc())+'</b>.')});
+ $('#kn').onclick=async()=>{$('#kg').innerHTML='';
+  try{await withTimeout(connect(),15000,'Connection');let r=null;try{r=await qz.networking.device()}catch(x){}
+   const ip=r&&(r.ip||r.ipAddress||r.address);
+   if(ip)log('ok','This PC: <b>'+escH(ip)+'</b>. The kitchen printer address should start with <b>'+escH(String(ip).split('.').slice(0,3).join('.'))+'.</b>');
+   else log('in',"Could not read the address automatically. Open Command Prompt and type <b>ipconfig</b> to see this PC's IPv4 address.")}
+  catch(x){log('er',escH(msg(x)))}}}
+
 /* ================= QZ Tray ================= */
 let secured='',conn=null;
 const msg=e=>String(e&&e.message||e||'Unknown error');
@@ -831,9 +1017,7 @@ function setupSecurity(){
  if(!c||!k||secured===c+k)return;secured=c+k;
  qz.security.setCertificatePromise(res=>res(c));
  qz.security.setSignatureAlgorithm('SHA512');
- qz.security.setSignaturePromise(toSign=>res=>{
-  try{const sig=new KJUR.crypto.Signature({alg:'SHA512withRSA'});sig.init(KEYUTIL.getKey(k));sig.updateString(toSign);res(stob64(hextorstr(sig.sign())))}
-  catch(e){console.error('Signing failed:',e);res()}})}  /* unsigned fallback: QZ Tray shows its approval prompt instead of failing */
+ qz.security.setSignaturePromise(toSign=>res=>{signText(k,toSign).then(res).catch(e=>{console.error('Signing failed:',e);res()})})}  
 function connect(){
  if(typeof qz==='undefined')return Promise.reject(new Error('QZ Tray library did not load'));
  setupSecurity();
@@ -846,10 +1030,10 @@ async function detect(){
  const dg=$('#dg'),btn=$('#det');dg.innerHTML='';btn.disabled=true;btn.textContent='Detecting...';
  const log=(t,m)=>dg.insertAdjacentHTML('beforeend',`<div class="lg ${t}">${m}</div>`);
  try{
-  if(typeof qz==='undefined')return log('er','<b>QZ library not loaded.</b> Check your internet connection and refresh the page.');
+  if(typeof qz==='undefined')return log('er','<b>QZ library not loaded.</b> Offline: put <b>qz-tray.js</b> in the same folder as this file and refresh, or use "Load qz-tray.js file" at the top of this page.');
   log('ok','QZ library loaded');
   const c=D.set.cert.trim(),k=D.set.key.trim();
-  if(c&&k){try{KEYUTIL.getKey(k);log('ok','Private key parsed successfully')}catch(e){log('er','<b>Private key is invalid:</b> paste the full contents of private-key.pem including the BEGIN/END lines. QZ Tray will ask for approval until this is fixed.')}
+  if(c&&k){try{await importKey(k);log('ok','Private key loaded successfully')}catch(e){log('er','<b>Private key is invalid:</b> paste the full contents of private-key.pem including the BEGIN/END lines. QZ Tray will ask for approval until this is fixed.')}
    if(!/BEGIN CERTIFICATE/.test(c))log('er','Certificate looks invalid: it should start with -----BEGIN CERTIFICATE-----')}
   else log('in','No certificate/key set. QZ Tray will ask you to Allow each action.');
   try{await withTimeout(connect(),20000,'Connection');log('ok','Connected to QZ Tray')}
@@ -894,7 +1078,7 @@ function vEmp(){
 
 /* ================= Slips: customer slip & KOT ================= */
 function buildSlip(kind,s,raw){
- const st=D.set,W=+st.width||32,E='\x1B',G='\x1D',bill=kind==='bill',
+ const st=D.set,W=+(kind==='bill'?st.width:(st.kot_width||st.width))||32,E='\x1B',G='\x1D',bill=kind==='bill',
  line=((bill?st.cs_sep:'-')||'-').repeat(W)+'\n',m=n=>Number(n).toFixed(2),
  wrap=(t,w)=>{t=String(t);w=Math.max(8,w);const r=[];for(let i=0;i<t.length;i+=w)r.push(t.slice(i,i+w));return r.length?r:['']},
  fmt=(t,o)=>{if(!raw)return t;if(o.bold)t=E+'E\x01'+t+E+'E\x00';if(o.size)t=G+'!'+String.fromCharCode(o.size)+t+G+'!\x00';return t},
@@ -946,18 +1130,21 @@ function buildSlip(kind,s,raw){
  o+=line+left('Total items: '+s.items.reduce((a,i)=>a+i.qty,0));
  return o+cut}
 const receipt=s=>buildSlip('bill',s,true);
-async function sendPrint(printer,data,copies){
+async function sendPrint(target,data,copies,ms){
  await withTimeout(connect(),20000,'Connection');
- const n=Math.max(1,Math.min(5,+copies||1));
- await qz.print(qz.configs.create(printer,{encoding:'CP437'}),Array.from({length:n},()=>({type:'raw',format:'plain',data})))}
+ const n=Math.max(1,Math.min(5,+copies||1)),job=qz.print(qz.configs.create(target,{encoding:'CP437'}),Array.from({length:n},()=>({type:'raw',format:'plain',data})));
+ await(ms?withTimeout(job,ms,'Printing'):job)}
 async function printReceipt(s){
  try{if(!D.set.printer)return toast('Select or enter a printer in Settings first');
   await sendPrint(D.set.printer,buildSlip('bill',s,true),D.set.cs_copies);toast('Receipt printed')
  }catch(e){console.error(e);toast('Print failed: '+msg(e))}}
-async function printKOT(s,quiet){
- try{const pr=D.set.kot_printer||D.set.printer;if(!pr)return toast('Select a printer in Settings first');
-  await sendPrint(pr,buildSlip('kot',s,true),D.set.kot_copies);if(!quiet)toast('KOT printed')
- }catch(e){console.error(e);toast('KOT print failed: '+msg(e))}}
+async function printKOT(s,quiet){let tgt;
+ try{tgt=kitchenCfg()}catch(e){return toast(msg(e))}
+ try{await sendPrint(tgt,buildSlip('kot',s,true),D.set.kot_copies,12000);if(!quiet)toast('KOT printed')}
+ catch(e){console.error(e);const st=D.set;
+  if((st.kot_mode==='lan'||st.kot_mode==='name')&&st.kot_fallback&&st.printer){
+   try{await sendPrint(st.printer,buildSlip('kot',s,true),st.kot_copies);toast('Kitchen printer not reachable. KOT printed on the main printer.');return}catch(e2){}}
+  toast('KOT print failed: '+msg(e))}}
 const sample=()=>{const now=new Date().toISOString(),st=D.set;return{no:'101',date:now,placed:now,ot:'Dine In',table:'Table 5',cname:'',caddr:'',server:{code:'101',name:'Ali'},
  items:[{id:0,name:'Zinger Burger',price:450,qty:2,cat:'Food',note:'Not spicy'},{id:0,name:'Soft Drink',price:120,qty:2,cat:'Drinks'}],
  sub:1140,disc:0,tax:0,fee:0,svc:114,svcLbl:(st.svcName||'Service Charge')+' (10%)',total:1254,pay:'Cash',received:1500,change:246}};
@@ -979,7 +1166,6 @@ function vSlips(){
  <div class="panel"><h3>Kitchen Order Ticket (KOT)</h3><div class="sl"><div><div class="form" style="grid-template-columns:1fr 1fr">
  <div style="grid-column:1/-1">${yn('kot_on','Print KOT automatically when an order is placed')}</div>
  <div style="grid-column:1/-1">${txt('kot_title','KOT title','KITCHEN ORDER')}</div>
- <div style="grid-column:1/-1">${txt('kot_printer','Kitchen printer name (empty = use the main printer)','Exact printer name in Windows')}</div>
  ${pick('kot_size','Item text size',[['large','Large'],['normal','Normal']])}${num('kot_copies','Copies to print')}
  ${yn('kot_info','Show order type, table &amp; customer')}${yn('kot_server','Show server')}${yn('kot_time','Show date &amp; time')}${yn('kot_cat','Group items by category')}${yn('kot_notes','Show item notes')}</div>
  <button class="btn pri" id="t2">Test KOT</button></div>
@@ -997,7 +1183,7 @@ const isAuthed=()=>{try{return sessionStorage.getItem('copperpos_auth')==='1'}ca
 function showLogin(on){$('#login').style.display=on?'grid':'none';document.querySelector('.app').style.visibility=on?'hidden':'visible'}
 let booted=false;
 function bootQZ(){if(booted)return;booted=true;
- if(typeof qz!=='undefined')try{qz.websocket.setClosedCallbacks(()=>status())}catch(e){}
+ qzReady();
  if(typeof qz!=='undefined'&&D.set.cert&&D.set.key)connect().catch(()=>{})}
 $('#lf').onsubmit=e=>{e.preventDefault();
  if($('#lu').value.trim()===AUTH.u&&$('#lp').value===AUTH.p){

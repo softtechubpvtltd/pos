@@ -167,7 +167,7 @@ const DEF={cats:[{name:'Drinks',ic:'🥤'},{name:'Food',ic:'🍔'}],
  holds:[],table:'',cname:'',caddr:'',dfee:'',svcOv:'',server:'',emps:[],exps:[],closings:[],ings:[],tables:Array.from({length:20},(_,i)=>({id:i+1,name:'Table '+(i+1)})),
  set:{shop:'My Shop',addr:'',phone:'',tax:0,dcharge:0,width:32,printer:'',auto:true,block:true,taxName:'Tax',taxNo:'',foot:'Thank you for visiting!',cert:'',key:'',cur:'Rs.',theme:'light',svcType:'percent',svcVal:0,svcName:'Service Charge',
  cs_name:true,cs_size:'large',cs_addr:true,cs_phone:true,cs_tax:true,cs_server:true,cs_cust:true,cs_price:true,cs_big:true,cs_sep:'-',cs_change:true,cs_head:'',cs_copies:1,
- kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_mode:'main',kot_ip:'',kot_port:9100,kot_width:0,kot_fallback:true,recipeStock:true,kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_notes:true,kot_copies:1}};
+ kot_on:true,kot_title:'KITCHEN ORDER',kot_printer:'',kot_mode:'main',kot_ip:'',kot_port:9100,kot_width:0,kot_fallback:true,recipeStock:true,printMode:'qz',kot_size:'large',kot_info:true,kot_server:true,kot_time:true,kot_cat:false,kot_notes:true,kot_copies:1}};
 function load(){try{const s=JSON.parse(localStorage.getItem(K)||'{}'),d={...structuredClone(DEF),...s,set:{...DEF.set,...(s.set||{})}};
  if(!s.cats)d.cats=[...new Set(d.products.map(p=>p.cat))].map(n=>({name:n,ic:(d.products.find(p=>p.cat===n)||{}).ic||'📦'}));
  if(d.set.foot==='Shukriya! Phir tashreef layein')d.set.foot=DEF.set.foot;
@@ -842,7 +842,7 @@ function closeSlip(r,raw){const st=D.set,W=+st.width||32,E='\x1B',G='\x1D',line=
  o+=pad('Opening cash',m(r.open))+pad('Cash sales',m(r.pay.Cash))+pad('Other cash income',m(r.othCash))+pad('Cash paid out','-'+m(r.out))+pad('Expected cash',m(r.expected))+pad('Counted cash',m(r.counted))+pad('Difference',(r.diff>0?'+':'')+m(r.diff))+pad('Cash taken out',m(r.taken))+pad('Cash kept',m(r.kept))+line;
  if(r.note)o+=r.note+'\n'+line;
  return o+(raw?'\n\n\n'+G+'V\x41\x03':'')}
-async function printClose(r){try{if(!D.set.printer)return toast('Select a printer in Settings first');await sendPrint(D.set.printer,closeSlip(r,true),1);toast('Closing slip printed')}catch(e){toast('Print failed: '+msg(e))}}
+async function printClose(r){try{if(usingBrowser()){await browserPrint(closeSlip(r,false),'bill',1);return}if(!D.set.printer)return toast('Select a printer in Settings first');await sendPrint(D.set.printer,closeSlip(r,true),1);toast('Closing slip printed')}catch(e){toast('Print failed: '+msg(e))}}
 
 /* ================= Item notes (printed on the KOT) ================= */
 const NOTES=['Not spicy','Less spicy','Extra spicy','No onion','No ice','Less sugar'];
@@ -958,16 +958,32 @@ function importKey(pem){
  keyCache={k:pem,p};p.catch(()=>{keyCache={k:'',p:null}});return p}
 const signText=(pem,text)=>importKey(pem).then(key=>crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,new TextEncoder().encode(text))).then(sig=>btoa(String.fromCharCode(...new Uint8Array(sig))));
 function qzReady(){if(typeof qz!=='undefined')try{qz.websocket.setClosedCallbacks(()=>status())}catch(e){}}
-const qzLibPanel=()=>`<div class="panel"><h3>QZ Tray Library (offline use)</h3>
- <p style="margin-bottom:8px">Status: ${typeof qz!=='undefined'?badge('Loaded','var(--ok)'):badge('Not loaded','var(--bad)')}</p>
- <p class="hint" style="margin-bottom:10px">Without internet this app needs the file <b>qz-tray.js</b> once. Either put it in the same folder as this HTML file, or load it here and it is remembered by this browser. You can find it inside the QZ Tray folder (...\\QZ Tray\\demo\\js\\qz-tray.js), or download it once on any device with internet from cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js</p>
- <div class="bar" style="margin:0"><button class="btn" id="ql">Load qz-tray.js file</button><input type="file" id="qf" accept=".js,text/javascript" hidden></div></div>`;
-function bindQzLib(){const b=$('#ql');if(!b)return;b.onclick=()=>$('#qf').click();
+const QZ_URLS=['https://cdnjs.cloudflare.com/ajax/libs/qz-tray/2.2.4/qz-tray.js','https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.js'];
+async function fetchQz(){let last;
+ for(const u of QZ_URLS){try{const r=await withTimeout(fetch(u),15000,'Download');if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();if(t.length<2000||!/qz/i.test(t))throw new Error('Unexpected file');return t}catch(e){last=e}}
+ throw last||new Error('No internet connection')}
+function installQz(t){(0,eval)(t);if(typeof qz==='undefined')throw new Error('The file did not load');localStorage.setItem('copperpos_qzlib',t);qzReady();secured=''}
+const usingBrowser=()=>D.set.printMode==='browser';
+const qzLibPanel=()=>{const ok=typeof qz!=='undefined',s=D.set;
+ return `<div class="panel"><h3>Printing Method</h3><div class="form">${pick('printMode','How should slips print?',[['qz','QZ Tray (choose printer, certificate and key)'],['browser','Browser print (no QZ needed)']])}</div>
+ ${s.printMode==='browser'?`<p class="hint">Slips print through this browser to the Windows <b>default printer</b>. To print without a dialog, set the USB thermal printer as the Windows default printer and start Chrome with <b>--kiosk-printing</b> (right-click the Chrome shortcut → Properties → Target → add a space and <b>--kiosk-printing</b> at the end). The LAN kitchen printer needs QZ Tray.</p>`
+ :`<div class="bar" style="margin:0"><span>QZ library: ${ok?badge('Loaded','var(--ok)'):badge('Not loaded','var(--bad)')}</span>${ok?'':'<button class="btn pri" id="qd">Download Library (internet needed once)</button><button class="btn" id="ql">Load qz-tray.js file</button>'}<input type="file" id="qf" accept=".js,text/javascript" hidden></div>
+ ${ok?'':'<p class="hint" style="margin-top:10px">QZ needs its library file once. Connect this PC to the internet (a phone hotspot is enough) and press <b>Download Library</b>. It is saved in this browser and works offline from then on. No internet at all? Press <b>Load qz-tray.js file</b> and choose the file from the QZ Tray folder (...\\QZ Tray\\demo\\js\\qz-tray.js), or switch to Browser print above.</p>'}`}</div>`};
+function bindQzLib(){onKChange=k=>{if(k==='printMode')vPrint()};
+ const d=$('#qd');if(d)d.onclick=async()=>{d.disabled=true;d.textContent='Downloading...';
+  try{installQz(await fetchQz());toast('Library downloaded and saved. It now works offline.');vPrint()}
+  catch(e){d.disabled=false;d.textContent='Download Library (internet needed once)';toast(navigator.onLine?'Download failed: '+msg(e):'No internet connection. Connect to the internet and try again.')}};
+ const b=$('#ql');if(!b)return;b.onclick=()=>$('#qf').click();
  $('#qf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const t=String(r.result);if(t.length<2000||!/qz/i.test(t))throw new Error('That does not look like qz-tray.js');
-   (0,eval)(t);if(typeof qz==='undefined')throw new Error('The file did not load');
-   localStorage.setItem('copperpos_qzlib',t);qzReady();secured='';toast('QZ library loaded and saved for offline use');vPrint()}
+  r.onload=()=>{try{const t=String(r.result);if(t.length<2000||!/qz/i.test(t))throw new Error('That does not look like qz-tray.js');installQz(t);toast('QZ library loaded and saved for offline use');vPrint()}
    catch(x){toast('Could not load the file: '+msg(x))}};r.readAsText(f)}}
+function browserPrint(text,kind,copies){
+ const w=+(kind==='kot'?(D.set.kot_width||D.set.width):D.set.width)>=42?'80mm':'58mm',n=Math.max(1,Math.min(5,+copies||1));
+ const one=()=>new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentDocument;d.open();d.write('<html><head><style>@page{size:'+w+' auto;margin:0}body{margin:0;padding:2mm;width:'+w+';font:11px/1.25 "Courier New",monospace;white-space:pre}</style></head><body></body></html>');d.close();
+  d.body.textContent=text;setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){console.error(e)}setTimeout(()=>{f.remove();res()},800)},150)});
+ return (async()=>{for(let i=0;i<n;i++)await one()})()}
 
 /* ================= Kitchen printer (LAN) ================= */
 const isIp=v=>/^\d{1,3}(\.\d{1,3}){3}$/.test(v)&&v.split('.').every(n=>+n<=255);
@@ -978,7 +994,7 @@ function kitchenCfg(){const s=D.set,mode=s.kot_mode||'main';
 const kitchenDesc=()=>{const s=D.set,m=s.kot_mode||'main';
  return m==='lan'?'Kitchen printer on the network: '+(s.kot_ip||'(no IP yet)')+':'+(s.kot_port||9100):m==='name'?'Installed printer: '+(s.kot_printer||'(not set)'):'Same as the main printer'+(s.printer?' ('+s.printer+')':'')};
 function vKitchen(){const s=D.set,m=s.kot_mode||'main';
- $('#main').innerHTML=backBtn+`<div class="panel"><h3>Kitchen Printer Setup (LAN, no internet needed)</h3>
+ $('#main').innerHTML=backBtn+`<div class="panel"><h3>Kitchen Printer Setup (LAN, no internet needed)</h3>${usingBrowser()?'<p class="lg er">Printing method is set to Browser print, so the KOT prints on the Windows default printer. LAN kitchen printing needs QZ Tray (Printer Settings → Printing Method).</p>':''}
  <p class="hint" style="margin-bottom:12px">The customer slip prints on the main (USB) printer. The KOT can print on a separate kitchen printer that is connected through the local network (LAN), even when the router has no internet.</p>
  <div class="form">${pick('kot_mode','Where should the KOT print?',[['main','Same as the main printer'],['lan','Kitchen printer on the network (IP address)'],['name','An installed printer (by name)']])}
  ${m==='lan'?txt('kot_ip','Kitchen printer IP address','e.g. 192.168.1.50')+`<div><label>Port (usually 9100)</label><input data-k="kot_port" type="number" min="1" max="65535" value="${s.kot_port||9100}"></div>`:''}
@@ -1135,10 +1151,12 @@ async function sendPrint(target,data,copies,ms){
  const n=Math.max(1,Math.min(5,+copies||1)),job=qz.print(qz.configs.create(target,{encoding:'CP437'}),Array.from({length:n},()=>({type:'raw',format:'plain',data})));
  await(ms?withTimeout(job,ms,'Printing'):job)}
 async function printReceipt(s){
- try{if(!D.set.printer)return toast('Select or enter a printer in Settings first');
+ try{if(usingBrowser()){await browserPrint(buildSlip('bill',s,false),'bill',D.set.cs_copies);return}
+  if(!D.set.printer)return toast('Select or enter a printer in Settings first');
   await sendPrint(D.set.printer,buildSlip('bill',s,true),D.set.cs_copies);toast('Receipt printed')
  }catch(e){console.error(e);toast('Print failed: '+msg(e))}}
 async function printKOT(s,quiet){let tgt;
+ if(usingBrowser()){try{await browserPrint(buildSlip('kot',s,false),'kot',D.set.kot_copies)}catch(e){toast('KOT print failed: '+msg(e))}return}
  try{tgt=kitchenCfg()}catch(e){return toast(msg(e))}
  try{await sendPrint(tgt,buildSlip('kot',s,true),D.set.kot_copies,12000);if(!quiet)toast('KOT printed')}
  catch(e){console.error(e);const st=D.set;
@@ -1184,6 +1202,7 @@ function showLogin(on){$('#login').style.display=on?'grid':'none';document.query
 let booted=false;
 function bootQZ(){if(booted)return;booted=true;
  qzReady();
+ if(typeof qz!=='undefined'&&navigator.onLine&&!localStorage.getItem('copperpos_qzlib'))fetchQz().then(t=>localStorage.setItem('copperpos_qzlib',t)).catch(()=>{});
  if(typeof qz!=='undefined'&&D.set.cert&&D.set.key)connect().catch(()=>{})}
 $('#lf').onsubmit=e=>{e.preventDefault();
  if($('#lu').value.trim()===AUTH.u&&$('#lp').value===AUTH.p){
